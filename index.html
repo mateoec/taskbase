@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#155eef">
+<title>taskbase v3 · lo que pasó en el salón</title>
+<style>
+:root{
+  --blue:#155eef;--blue2:#0d43bd;--ink:#14213d;--muted:#64748b;
+  --line:#e5ebf5;--bg:#f5f8ff;--card:#fff;--soft:#edf3ff;
+  --shadow:0 5px 18px #1b315308;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+button,input{font:inherit}
+button{cursor:pointer}
+.shell{max-width:1120px;margin:auto;padding:28px 22px 55px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px;font-size:1.25rem;font-weight:800;letter-spacing:-.04em}
+.mark{width:42px;height:42px;border-radius:13px;background:var(--blue);display:grid;place-items:center;color:white;font-weight:900;font-size:22px;box-shadow:0 8px 18px #155eef35}
+.brand small{display:block;font-size:.7rem;letter-spacing:0;color:var(--muted);font-weight:600;margin-top:2px}
+.btn{border:1px solid var(--line);background:white;color:var(--ink);padding:11px 15px;border-radius:12px;font-weight:700;cursor:pointer;transition:.15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px #152c5010}
+.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}
+.btn.primary:hover{background:var(--blue2)}
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#155eef,#1246c8);color:white;border-radius:26px;padding:36px 38px;margin-bottom:22px;box-shadow:0 18px 40px #155eef24}
+.hero:before,.hero:after{content:"";position:absolute;border:1px solid #ffffff24;transform:rotate(45deg);border-radius:8px}
+.hero:before{width:210px;height:210px;right:7%;top:-75px}
+.hero:after{width:120px;height:120px;right:21%;bottom:-65px}
+.hero-geometry{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.hero> :not(.hero-geometry){position:relative;z-index:1}
+.shape{position:absolute;display:block;opacity:.25}
+.shape.circle,.shape.square,.shape.diamond{width:var(--s);height:var(--s);background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.4)}
+.shape.circle{border-radius:50%}.shape.square{border-radius:3px}.shape.diamond{transform:rotate(45deg);border-radius:3px}
+.shape.outline{background:transparent;border-color:rgba(255,255,255,.52)}
+.shape.triangle,.shape.triangle.down{width:0;height:0;background:transparent;border-left:calc(var(--s)*.58) solid transparent;border-right:calc(var(--s)*.58) solid transparent;border-bottom:var(--s) solid rgba(255,255,255,.22)}
+.shape.triangle.down{border-bottom:0;border-top:var(--s) solid rgba(255,255,255,.22)}
+.eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.13em;font-weight:800;opacity:.8}
+.hero h1{font-size:clamp(2rem,5vw,3.45rem);line-height:1.05;letter-spacing:-.055em;margin:15px 0}
+.hero p{max-width:640px;color:#e1eaff;line-height:1.6;margin:0}
+.hero-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:24px}
+.hero .btn{position:relative;z-index:1}
+.hero .btn.primary{background:white;color:var(--blue);border-color:white}
+.hero .btn.ghost{background:#ffffff16;border-color:#ffffff45;color:white}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:22px 0}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.stat strong{display:block;font-size:1.65rem;letter-spacing:-.04em}
+.stat span{font-size:.82rem;color:var(--muted);margin-top:5px;display:block}
+.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:32px 0 15px}
+.sectionhead h2{margin:0;font-size:1.35rem;letter-spacing:-.035em}
+.sectionhead p{margin:5px 0 0;color:var(--muted);font-size:.9rem}
+.calendar-panel{background:white;border:1px solid var(--line);border-radius:21px;padding:20px;box-shadow:var(--shadow)}
+.calendar-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.month-title{font-size:1.2rem;font-weight:850;letter-spacing:-.035em;text-transform:capitalize}
+.month-controls{display:flex;align-items:center;gap:8px}
+.icon-btn{width:38px;height:38px;border:1px solid var(--line);background:white;border-radius:11px;font-size:1.1rem;color:var(--ink)}
+.icon-btn:hover{background:var(--soft);border-color:#c8d8fb}
+.today-btn{padding:9px 12px;font-size:.82rem}
+.weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.weekday-head{text-align:center;color:var(--muted);font-size:.75rem;font-weight:800;padding:8px 0}
+.cal-cell{position:relative;min-height:88px;text-align:left;border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px 8px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;transition:.12s}
+.cal-cell:hover{border-color:#a9c3f8;background:#f8faff}
+.cal-cell.outside{opacity:.38;background:#fafbfe}
+.cal-cell.selected{border:2px solid var(--blue);background:#f1f6ff;padding:8px 7px;box-shadow:0 0 0 3px #155eef0c}
+.cal-cell.today:not(.selected){border-color:#91b3f4}
+.cal-date{font-weight:850;font-size:.95rem;line-height:1}
+.cal-weeklabel{font-size:.66rem;color:#52637f;font-weight:750;white-space:nowrap}
+.cal-mark{font-size:.85rem;color:var(--blue);font-weight:900;margin-left:2px}
+.cal-meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:auto}
+.cal-count,.due-count{font-size:.62rem;font-weight:800;border-radius:20px;padding:3px 5px;background:#edf3ff;color:#174cc5}
+.due-count{background:#fff5df;color:#986000}
+.cal-task{display:block;width:100%;margin-top:3px;padding:4px 5px;border-radius:6px;background:#eaf1ff;color:#174cc5;font-size:.61rem;font-weight:800;line-height:1.25;overflow-wrap:anywhere;text-align:left}
+.cal-task small{display:block;font-size:.58rem;font-weight:650;color:#435b8c}
+.cal-cell{min-height:105px}
+.calendar-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:13px;border-top:1px solid #edf0f6}
+.legend-item{font-size:.72rem;color:#5d6b81;background:#f7f9fd;border:1px solid #edf0f6;border-radius:30px;padding:5px 9px}
+.legend-item strong{color:var(--ink);margin-right:3px}
+.selected-panel{margin-top:16px;border:1px solid #dfe8fa;background:#f9fbff;border-radius:16px;padding:17px}
+.selected-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.selected-head h3{margin:0;font-size:1.08rem;letter-spacing:-.025em}
+.selected-head p{margin:4px 0 0;color:var(--muted);font-size:.8rem}
+.day-chip{background:#eaf1ff;color:#164dc7;border-radius:30px;padding:7px 10px;font-size:.76rem;font-weight:850;white-space:nowrap}
+.calendar-records{display:grid;gap:10px}
+.record-preview{background:white;border:1px solid var(--line);border-radius:13px;padding:13px}
+.record-preview h4{margin:0 0 5px;font-size:.95rem}
+.record-preview>p{margin:0;color:#526178;font-size:.84rem;line-height:1.5}
+.subject-preview{padding-top:10px;margin-top:10px;border-top:1px solid #eef1f6}
+.subject-preview strong{font-size:.84rem}
+.subject-preview p{margin:4px 0;color:#526178;font-size:.82rem;line-height:1.5}
+.preview-list{margin:5px 0 0;padding-left:19px;color:#526178;font-size:.81rem;line-height:1.5}
+.preview-task{margin:6px 0 0;padding:8px 10px;background:#f5f8ff;border-radius:9px;font-size:.8rem;line-height:1.45}
+.deadline-chip{display:inline-block;margin:4px 4px 0 0;padding:3px 7px;border-radius:20px;background:#fff4dd;color:#8a5700;font-size:.68rem;font-weight:850}
+.due-section{margin-top:12px}
+.due-section h4{margin:0 0 7px;font-size:.87rem}
+.due-item{background:#fffaf0;border:1px solid #f2e4c6;border-radius:11px;padding:10px 12px;margin-top:7px;font-size:.81rem;line-height:1.45}
+.due-item strong{display:block;margin-bottom:3px}
+.no-day-content{border:1px dashed #c6d3e8;border-radius:12px;padding:16px;color:var(--muted);font-size:.85rem;text-align:center;background:white}
+.toolbar{display:flex;gap:12px;margin-bottom:15px}
+.search{flex:1;min-width:0;border:1px solid var(--line);background:white;padding:12px 14px;border-radius:12px;font:inherit;outline:none}
+.search:focus{border-color:#8fb2ff;box-shadow:0 0 0 3px #155eef13}
+.days{display:grid;grid-template-columns:1fr;gap:14px}
+.day{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:13px;min-height:145px}
+.day-top{display:flex;align-items:start;justify-content:space-between;gap:10px}
+.day h3{margin:0;font-size:1.05rem}
+.day .date{font-size:.8rem;color:var(--muted);margin-top:5px}
+.pill{font-size:.72rem;background:#edf3ff;color:#174cc5;padding:6px 9px;border-radius:20px;font-weight:800;white-space:nowrap}
+.day .desc{font-size:.87rem;color:var(--muted);line-height:1.5}
+.day-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.empty{border:1px dashed #b9c8e2;border-radius:18px;text-align:center;padding:35px 18px;color:var(--muted);grid-column:1/-1}
+.empty b{color:var(--ink);display:block;margin-bottom:7px}
+.drop{border:2px dashed #a9c0eb;border-radius:16px;padding:18px;text-align:center;color:var(--muted);font-size:.85rem;background:#f9fbff;margin-top:14px}
+.drop.drag{border-color:var(--blue);background:#edf4ff}
+.footer{text-align:center;color:#8b96a7;font-size:.75rem;padding-top:28px;line-height:1.7}
+.footer-credit{margin-top:3px;color:#64748b;font-weight:700}
+.tutorial-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.58);backdrop-filter:blur(5px)}
+.tutorial-dialog{position:relative;width:min(100%,570px);max-height:min(88vh,720px);overflow:auto;background:#fff;border:1px solid #e5ebf5;border-radius:24px;padding:30px;box-shadow:0 24px 80px #07163345}
+.tutorial-close{position:absolute;right:18px;top:17px;width:36px;height:36px;border:1px solid var(--line);border-radius:11px;background:#fff;color:#64748b;font-size:1.3rem;line-height:1}
+.tutorial-kicker{display:inline-flex;align-items:center;gap:7px;color:var(--blue);font-size:.7rem;letter-spacing:.12em;font-weight:900;text-transform:uppercase}
+.tutorial-dialog h2{margin:11px 42px 7px 0;font-size:clamp(1.45rem,4vw,1.9rem);letter-spacing:-.045em;line-height:1.13}
+.tutorial-intro{margin:0;color:var(--muted);font-size:.91rem;line-height:1.55}
+.tutorial-slide{margin:24px 0 17px;padding:22px;background:#f6f8fe;border:1px solid #e7edf8;border-radius:17px;min-height:174px}
+.tutorial-step-number{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:28px;padding:0 9px;border-radius:30px;background:#e5eeff;color:#1552d1;font-size:.72rem;font-weight:900}
+.tutorial-slide h3{margin:13px 0 8px;font-size:1.12rem;letter-spacing:-.025em}
+.tutorial-slide p{margin:0;color:#53627a;font-size:.91rem;line-height:1.65}
+.tutorial-progress{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;color:var(--muted);font-size:.75rem;font-weight:750}
+.tutorial-dots{display:flex;align-items:center;gap:6px}
+.tutorial-dot{width:7px;height:7px;border-radius:50%;background:#d5deee}
+.tutorial-dot.active{width:21px;border-radius:10px;background:var(--blue)}
+.tutorial-actions{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.tutorial-actions .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.tutorial-actions .btn.primary{min-width:120px}
+@media(max-width:520px){
+ .tutorial-dialog{padding:24px 19px 20px;border-radius:20px}
+ .tutorial-slide{padding:18px;min-height:190px;margin-top:19px}
+ .tutorial-actions .btn{padding:10px 12px}
+ .hero-actions .btn.ghost{max-width:100%;white-space:normal;line-height:1.35}
+}
+
+/* Taskbase v3: calendario compacto y checklist */
+.cal-cell{
+  min-height:94px;height:94px;overflow:hidden;gap:6px;
+  justify-content:space-between;padding:10px 9px;
+}
+.cal-weeklabel{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.cal-markers{display:flex;align-items:center;gap:5px;min-height:17px;margin-top:auto}
+.cal-dot{width:6px;height:6px;border-radius:50%;background:#155eef;display:inline-block;flex:0 0 auto}
+.cal-count{font-size:.64rem;font-weight:850;line-height:1;padding:4px 6px;border-radius:20px;background:#edf3ff;color:#174cc5}
+.cal-cell.outside .cal-dot{background:#9aa9c2}
+.task-check-panel{margin:0 0 13px;padding:15px;background:#fff;border:1px solid #dbe6fa;border-radius:15px;box-shadow:0 3px 12px #1b315306}
+.task-check-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:11px}
+.task-check-head h4{margin:0;font-size:.98rem;letter-spacing:-.02em}
+.task-check-head p{margin:4px 0 0;color:var(--muted);font-size:.76rem;line-height:1.4}
+.task-progress{flex:0 0 auto;padding:6px 9px;background:#edf3ff;color:#174cc5;border-radius:20px;font-size:.72rem;font-weight:850;white-space:nowrap}
+.task-check-group+.task-check-group{margin-top:12px;padding-top:12px;border-top:1px solid #edf1f7}
+.task-check-group h5{margin:0 0 7px;color:#53627a;font-size:.72rem;font-weight:850;text-transform:uppercase;letter-spacing:.055em}
+.task-check-list{display:grid;gap:7px}
+.task-check-item{display:flex;align-items:flex-start;gap:10px;padding:10px 11px;border:1px solid #e7edf6;border-radius:11px;background:#fbfcff;cursor:pointer;transition:background .12s,border-color .12s}
+.task-check-item:hover{border-color:#b9cdf5;background:#f7faff}
+.task-check-item input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.task-check-box{width:20px;height:20px;flex:0 0 20px;margin-top:1px;border:1.7px solid #9aabc5;border-radius:6px;background:#fff;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:900}
+.task-check-item input:checked+.task-check-box{background:#155eef;border-color:#155eef}
+.task-check-item input:checked+.task-check-box::after{content:'✓'}
+.task-check-item input:focus-visible+.task-check-box{outline:3px solid #155eef35;outline-offset:2px}
+.task-check-copy{min-width:0;display:grid;gap:3px}
+.task-check-copy strong{font-size:.76rem;color:#385176}
+.task-check-copy span{font-size:.82rem;line-height:1.45;overflow-wrap:anywhere;color:#263750}
+.task-check-item.done{background:#f3f8f5;border-color:#d8e9df}
+.task-check-item.done .task-check-copy span{text-decoration:line-through;color:#7c8b85}
+.task-check-item.done .task-check-copy strong{color:#688074}
+.task-check-empty{padding:12px;border:1px dashed #cbd7e8;border-radius:11px;color:#718096;background:#fff;font-size:.8rem;line-height:1.45}
+.selected-head h3{line-height:1.25}
+@media(max-width:720px){
+ .shell{padding:14px 11px 30px}
+ .calendar-panel{padding:10px;border-radius:17px}
+ .weekdays,.calendar-grid{gap:4px}
+ .cal-cell{height:62px;min-height:62px;padding:6px 3px;border-radius:9px;gap:4px;align-items:center}
+ .cal-cell.selected{padding:5px 2px}
+ .cal-date{font-size:.88rem;align-self:center}
+ .cal-weeklabel{font-size:.72rem;justify-content:center;line-height:1}
+ .cal-weekname{display:none}
+ .cal-mark{margin:0;font-size:.82rem}
+ .cal-markers{min-height:13px;gap:0;justify-content:center}
+ .cal-count{font-size:.55rem;padding:3px 5px}
+ .cal-dot{width:5px;height:5px}
+ .weekday-head{font-size:.62rem;padding:6px 0}
+ .calendar-top{gap:7px}
+ .month-title{font-size:1.03rem}
+ .month-controls{gap:5px}
+ .icon-btn{width:34px;height:34px;border-radius:9px}
+ .today-btn{padding:8px 9px;font-size:.75rem}
+ .calendar-legend{gap:5px;margin-top:10px;padding-top:10px}
+ .legend-item{font-size:.62rem;padding:4px 7px}
+ .selected-panel{margin-top:10px;padding:10px;border-radius:13px}
+ .selected-head{margin-bottom:10px}
+ .selected-head h3{font-size:.96rem}
+ .selected-head p{font-size:.72rem;line-height:1.4}
+ .day-chip{font-size:.67rem;padding:6px 8px}
+ .task-check-panel{padding:11px;margin-bottom:10px;border-radius:12px}
+ .task-check-head h4{font-size:.9rem}
+ .task-check-head p{font-size:.7rem}
+ .task-check-item{padding:9px;gap:9px}
+ .task-check-copy span{font-size:.8rem}
+ .record-preview{padding:11px}
+}
+@media(max-width:370px){
+ .cal-cell{height:56px;min-height:56px}
+ .cal-date{font-size:.82rem}
+ .cal-mark{font-size:.72rem}
+ .cal-count{font-size:.5rem;padding:3px 4px}
+ .legend-item{font-size:.58rem;padding:4px 6px}
+ .day-chip{white-space:normal;text-align:center;max-width:88px}
+}
+
+.hidden{display:none!important}
+@media(max-width:720px){
+ .shell{padding:17px 13px 35px}.hero{padding:25px 21px;border-radius:21px}
+ .summary{grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:13px}.stat strong{font-size:1.3rem}.stat span{font-size:.72rem}
+ .topbar{align-items:flex-start}.topbar .btn{font-size:.78rem;padding:9px 10px}
+ .sectionhead{align-items:flex-start;flex-direction:column}
+ .calendar-panel{padding:12px}.weekdays,.calendar-grid{gap:4px}
+ .cal-cell{min-height:72px;padding:7px 5px;border-radius:9px}.cal-cell.selected{padding:6px 4px}
+ .cal-weeklabel{font-size:.57rem}.cal-date{font-size:.85rem}.cal-count,.due-count{font-size:.55rem;padding:2px 4px}
+ .weekday-head{font-size:.65rem}.calendar-top{margin-bottom:10px}
+ .selected-panel{padding:12px}
+ .toolbar{flex-direction:column}.days{grid-template-columns:1fr}
+}
+@media(max-width:390px){
+ .cal-cell{min-height:66px}.cal-weeklabel{font-size:.52rem}.cal-meta{gap:2px}
+ .cal-count,.due-count{font-size:.5rem;padding:2px 3px}
+ .legend-item{font-size:.65rem}
+}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="topbar">
+  <div class="brand"><div class="mark">T</div><div>taskbase<small>lo que pasó en el salón, en un solo lugar</small></div></div>
+  <button class="btn" id="importTop">＋ Importar día</button>
+</header>
+
+<section class="hero">
+  <div class="hero-geometry" aria-hidden="true">
+    <span class="shape circle" style="left:5%;top:14%;--s:18px"></span><span class="shape triangle" style="left:16%;top:10%;--s:16px"></span><span class="shape square" style="left:29%;top:13%;--s:15px"></span><span class="shape diamond" style="left:43%;top:9%;--s:20px"></span><span class="shape triangle down" style="left:57%;top:16%;--s:18px"></span><span class="shape circle outline" style="left:71%;top:12%;--s:22px"></span><span class="shape square outline" style="left:86%;top:18%;--s:18px"></span><span class="shape diamond outline" style="left:94%;top:49%;--s:23px"></span><span class="shape triangle" style="left:8%;top:48%;--s:22px"></span><span class="shape circle outline" style="left:21%;top:61%;--s:27px"></span><span class="shape diamond" style="left:34%;top:50%;--s:15px"></span><span class="shape square" style="left:49%;top:62%;--s:21px"></span><span class="shape triangle down" style="left:64%;top:51%;--s:21px"></span><span class="shape circle" style="left:79%;top:66%;--s:16px"></span><span class="shape square outline" style="left:91%;top:78%;--s:22px"></span><span class="shape diamond outline" style="left:3%;top:82%;--s:19px"></span><span class="shape triangle" style="left:14%;top:84%;--s:14px"></span>
+  </div>
+  <div class="eyebrow">Tu memoria académica · registro local</div>
+  <h1>La clase sigue.<br>Tú también.</h1>
+  <p>Apuntes, actividades, revisiones y tareas de cada jornada. Taskbase solo lee archivos .tbday, .json y .html que contengan un registro válido de Taskbase. Importa uno y el calendario se actualizará con su información.</p>
+  <div class="hero-actions">
+    <button class="btn primary" id="importHero">＋ Adjuntar contenido del día</button>
+    <button class="btn ghost" id="howBtn">¿No sabes cómo usar Taskbase? Ve este tutorial</button>
+  </div>
+</section>
+
+<section class="summary">
+  <div class="stat"><strong id="dayCount">0</strong><span>Días guardados</span></div>
+  <div class="stat"><strong id="subjectCount">0</strong><span>Materias registradas</span></div>
+  <div class="stat"><strong id="taskCount">0</strong><span>Tareas / pendientes</span></div>
+</section>
+
+<div class="sectionhead">
+  <div><h2>Calendario de clases</h2><p>Importa un archivo .tbday, .json o .html válido de Taskbase para completar el calendario. Selecciona cualquier fecha para ver su contenido aquí mismo.</p></div>
+</div>
+<section class="calendar-panel" aria-label="Calendario académico">
+  <div class="calendar-top">
+    <div class="month-title" id="monthTitle">Mes 2026</div>
+    <div class="month-controls">
+      <button class="icon-btn" id="prevMonth" aria-label="Mes anterior">‹</button>
+      <button class="btn today-btn" id="todayBtn">Hoy</button>
+      <button class="icon-btn" id="nextMonth" aria-label="Mes siguiente">›</button>
+    </div>
+  </div>
+  <div class="weekdays" aria-hidden="true">
+    <div class="weekday-head">Lun</div><div class="weekday-head">Mar</div><div class="weekday-head">Mié</div><div class="weekday-head">Jue</div><div class="weekday-head">Vie</div><div class="weekday-head">Sáb</div><div class="weekday-head">Dom</div>
+  </div>
+  <div class="calendar-grid" id="calendarGrid"></div>
+  <div class="calendar-legend" aria-label="Símbolos de los días">
+    <span class="legend-item"><strong>Lunes ○</strong></span>
+    <span class="legend-item"><strong>Martes △</strong></span>
+    <span class="legend-item"><strong>Miércoles □</strong></span>
+    <span class="legend-item"><strong>Jueves ▽</strong></span>
+    <span class="legend-item"><strong>Viernes ◇</strong></span>
+  </div>
+  <section class="selected-panel" id="selectedPanel" aria-live="polite"></section>
+</section>
+
+<div class="sectionhead">
+  <div><h2>Historial de clases</h2><p>Todos los archivos importados, ordenados por fecha.</p></div>
+</div>
+<div class="toolbar">
+  <input class="search" id="search" type="search" placeholder="Buscar fecha, materia, tema o tarea…">
+  <button class="btn" id="exportBtn">Exportar mi registro</button>
+</div>
+<section class="days" id="days"></section>
+<div class="drop" id="drop">También puedes arrastrar aquí archivos .tbday, .json o .html con datos de Taskbase. No se admiten páginas HTML ajenas ni documentos de otros formatos.</div>
+<div class="footer">
+  <div>Taskbase · registro académico local · tus datos y checklist se guardan en este navegador</div>
+  <div class="footer-credit">Creado por Mateo</div>
+</div>
+</main>
+
+<div class="tutorial-overlay hidden" id="tutorialOverlay" role="dialog" aria-modal="true" aria-labelledby="tutorialHeading">
+  <section class="tutorial-dialog">
+    <button class="tutorial-close" id="tutorialClose" type="button" aria-label="Cerrar tutorial">×</button>
+    <div class="tutorial-kicker">Guía rápida · Taskbase</div>
+    <h2 id="tutorialHeading">¡Bienvenido a Taskbase!</h2>
+    <p class="tutorial-intro">Aprende cómo importar un registro y consultar lo que se hizo durante la jornada.</p>
+    <div class="tutorial-slide" aria-live="polite" aria-atomic="true">
+      <span class="tutorial-step-number" id="tutorialStepNumber">PASO 1</span>
+      <h3 id="tutorialStepTitle">Consigue un archivo .tbday, .json o .html de Taskbase</h3>
+      <p id="tutorialStepText">Busca el archivo diario que se exportó desde Taskbase.</p>
+    </div>
+    <div class="tutorial-progress">
+      <span id="tutorialStepCount">Paso 1 de 4</span>
+      <div class="tutorial-dots" id="tutorialDots" aria-hidden="true"></div>
+    </div>
+    <div class="tutorial-actions">
+      <button class="btn" id="tutorialPrev" type="button" disabled>Anterior</button>
+      <button class="btn primary" id="tutorialNext" type="button">Siguiente</button>
+    </div>
+  </section>
+</div>
+
+<input type="file" id="fileInput" accept="*/*" aria-label="Seleccionar archivo diario de Taskbase" style="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;">
+<script>
+"use strict";
+const STORE = "taskbase_local_days_v1";
+const CHECK_STORE = "taskbase_completed_tasks_v1";
+const DAY_SYMBOLS = {
+  1:{name:"lunes",short:"Lun",symbol:"○"},
+  2:{name:"martes",short:"Mar",symbol:"△"},
+  3:{name:"miércoles",short:"Mié",symbol:"□"},
+  4:{name:"jueves",short:"Jue",symbol:"▽"},
+  5:{name:"viernes",short:"Vie",symbol:"◇"},
+  6:{name:"sábado",short:"Sáb",symbol:""},
+  0:{name:"domingo",short:"Dom",symbol:""}
+};
+let days = [];
+let completedTasks = new Set();
+let selectedDate = "";
+let visibleMonth = "";
+const $ = id => document.getElementById(id);
+
+function dateParts(iso) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+  if (!match) return null;
+  return {year:Number(match[1]), month:Number(match[2])-1, day:Number(match[3])};
+}
+function dateAtNoon(iso) {
+  const p = dateParts(iso);
+  return p ? new Date(Date.UTC(p.year,p.month,p.day,12)) : new Date();
+}
+function isoFromParts(y,m,d) {
+  return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+}
+function localToday() {
+  const now = new Date();
+  return isoFromParts(now.getFullYear(),now.getMonth(),now.getDate());
+}
+function weekdayInfo(iso) {
+  const date = dateAtNoon(iso);
+  const info = DAY_SYMBOLS[date.getUTCDay()];
+  return {...info, label: info.symbol ? `${info.name[0].toLocaleUpperCase("es-EC")}${info.name.slice(1)} ${info.symbol}` : info.name[0].toLocaleUpperCase("es-EC")+info.name.slice(1)};
+}
+function capitalize(s) { return String(s || "").replace(/^./,c=>c.toLocaleUpperCase("es-EC")); }
+function safe(s) {
+  return String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function asArray(value) { return Array.isArray(value) ? value : value == null ? [] : [value]; }
+function taskText(task) { return typeof task === "string" ? task : String(task?.text ?? task?.title ?? "Tarea"); }
+function inferDeadline(text) {
+  const match = String(text || "").toLocaleLowerCase("es-EC").match(/\b(hasta(?:\s+el)?|antes\s+del?|para(?:\s+el)?)\s+(lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo)\b/);
+  if (!match) return null;
+  const weekdayRaw = match[2].normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const weekdayNames = {lunes:"lunes",martes:"martes",miercoles:"miércoles",jueves:"jueves",viernes:"viernes",sabado:"sábado",domingo:"domingo"};
+  const weekday = weekdayNames[weekdayRaw] || weekdayRaw;
+  const weekdayIndex = {domingo:0,lunes:1,martes:2,miércoles:3,jueves:4,viernes:5,sábado:6}[weekday];
+  const symbol = DAY_SYMBOLS[weekdayIndex]?.symbol || "";
+  const isBefore = match[1].startsWith("hasta") || match[1].startsWith("antes");
+  const label = isBefore ? `< ${capitalize(weekday)} ${symbol}`.trim() : `${capitalize(weekday)} ${symbol}`.trim();
+  return {relation:isBefore?"before":"on",date:null,weekday,symbol,label,source_phrase:match[0]};
+}
+function normalizeTask(task) {
+  const text = taskText(task);
+  const deadline = task && typeof task.deadline === "object" ? {...task.deadline} : inferDeadline(text);
+  return {text, deadline};
+}
+function defaultDeadlineLabel(deadline) {
+  if (!deadline) return "";
+  const weekday = capitalize(deadline.weekday || "");
+  const symbol = deadline.symbol || "";
+  if (deadline.label) return deadline.label;
+  if (deadline.relation === "before") return `< ${weekday} ${symbol}`.trim();
+  if (deadline.relation === "through") return `≤ ${weekday} ${symbol}`.trim();
+  return `${weekday} ${symbol}`.trim();
+}
+function normalize(obj) {
+  if (!obj || typeof obj !== "object") throw new Error("El archivo no contiene datos de día válidos.");
+  const date = obj.date || obj.fecha || localToday();
+  if (!dateParts(date)) throw new Error("La fecha del archivo no tiene el formato AAAA-MM-DD.");
+  const title = obj.title || obj.titulo || obj.dayName || date;
+  let subjects = obj.subjects || obj.materias || obj.content || [];
+  if (!Array.isArray(subjects)) {
+    subjects = Object.entries(subjects).map(([name,data])=>({name,...(typeof data==="object"?data:{summary:String(data)})}));
+  }
+  subjects = subjects.map(s=>({
+    name:s.name || s.materia || "Materia",
+    topic:s.topic || s.tema || "",
+    summary:s.summary || s.resumen || s.content || s.contenido || "",
+    activities:asArray(s.activities || s.actividades),
+    tasks:asArray(s.tasks || s.tareas).map(normalizeTask),
+    materials:asArray(s.materials || s.materiales),
+    note:s.note || s.observation || s.nota || ""
+  }));
+  const weekday = weekdayInfo(date);
+  const sourceCalendar = obj.calendar && typeof obj.calendar === "object" ? obj.calendar : {};
+  const calendar = {
+    weekday:sourceCalendar.weekday || weekday.name,
+    symbol:sourceCalendar.symbol ?? weekday.symbol,
+    label:sourceCalendar.label || weekday.label
+  };
+  return {
+    id:obj.id || `${date}_${Math.random().toString(36).slice(2,7)}`,
+    date,title,
+    description:obj.description || obj.descripcion || "Registro de clases importado",
+    subjects,source:obj.source || "Archivo compartido",
+    calendar
+  };
+}
+function extractHtml(txt) {
+  const doc = new DOMParser().parseFromString(txt,"text/html");
+  const data = doc.querySelector('script[type="application/json"][id="TASKBASE_DAY"]');
+  if (data) return JSON.parse(data.textContent);
+  const title = doc.querySelector("h1")?.textContent || doc.title || "Día importado";
+  const bodyText = doc.body.innerText.trim();
+  throw new Error("Este HTML no contiene los datos estructurados de Taskbase. Importa today.json o el HTML exportado específicamente desde Taskbase; una página HTML ajena puede interpretarse mal.");
+}
+function dateLong(iso) {
+  return new Intl.DateTimeFormat("es-EC",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(dateAtNoon(iso));
+}
+function shortDate(iso) {
+  return new Intl.DateTimeFormat("es-EC",{day:"numeric",month:"short",year:"numeric"}).format(dateAtNoon(iso));
+}
+function resolveTaskDate(task, sourceDate) {
+  const deadline=task?.deadline;
+  if (!deadline) return null;
+  if (deadline.date && dateParts(deadline.date)) return deadline.date;
+  if (!deadline.weekday) return null;
+  const names={domingo:0,lunes:1,martes:2,miércoles:3,miercoles:3,jueves:4,viernes:5,sábado:6,sabado:6};
+  const wanted=names[String(deadline.weekday).toLocaleLowerCase("es-EC")];
+  if (wanted===undefined) return null;
+  const base=dateAtNoon(sourceDate).getUTCDay();
+  let delta=(wanted-base+7)%7;
+  if (delta===0) delta=7;
+  const d=dateAtNoon(sourceDate); d.setUTCDate(d.getUTCDate()+delta);
+  return isoFromParts(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+}
+function allDeadlinesFor(date) {
+  const out = [];
+  days.forEach(day=>day.subjects.forEach((subject,subjectIndex)=>subject.tasks.forEach((task,taskIndex)=>{
+    if (resolveTaskDate(task,day.date) === date) out.push({day,subject,task,subjectIndex,taskIndex});
+  })));
+  return out;
+}
+function taskKey(day, subject, taskIndex) {
+  // A readable, stable key keeps completion state when the page is refreshed.
+  return JSON.stringify([day.date,day.title,subject.name,taskIndex,subject.tasks[taskIndex]?.text || ""]);
+}
+function checklistEntriesFor(date) {
+  const entries = [];
+  days.filter(day=>day.date===date).forEach(day=>day.subjects.forEach((subject,subjectIndex)=>{
+    subject.tasks.forEach((task,taskIndex)=>entries.push({
+      key:taskKey(day,subject,taskIndex),subject:subject.name,task,
+      group:"Registradas en este día",kind:"record"
+    }));
+  }));
+  allDeadlinesFor(date).forEach(({day,subject,task,subjectIndex,taskIndex})=>{
+    if (day.date===date) return;
+    entries.push({
+      key:taskKey(day,subject,taskIndex),subject:subject.name,task,
+      group:"Con entrega para este día",kind:"deadline",
+      source:`Asignada en ${day.calendar.label} · ${shortDate(day.date)}`
+    });
+  });
+  return entries;
+}
+function persistCompletedTasks() {
+  try { localStorage.setItem(CHECK_STORE,JSON.stringify([...completedTasks])); }
+  catch (_) { alert("No se pudo guardar el estado de las tareas en este navegador."); }
+}
+function updateChecklistProgress() {
+  const boxes = [...document.querySelectorAll("#selectedPanel [data-task-key]")];
+  const done = boxes.filter(box=>box.checked).length;
+  const badge = $("selectedPanel").querySelector(".task-progress");
+  if (badge) badge.textContent = `${done}/${boxes.length} hechas`;
+}
+function taskShortText(text) {
+  const clean=String(text||"").replace(/^Responder:\s*/i,"").trim();
+  return clean.length>90 ? clean.slice(0,87)+"…" : clean;
+}
+function summaryText(subject) {
+  const pieces = [];
+  if (subject.summary) pieces.push(subject.summary);
+  if (subject.activities.length) pieces.push(subject.activities.join(" · "));
+  return pieces.join(" ");
+}
+function taskMarkup(task) {
+  const label = defaultDeadlineLabel(task.deadline);
+  return `<div class="preview-task">${safe(task.text)}${label?`<div><span class="deadline-chip">${safe(label)}</span></div>`:""}</div>`;
+}
+function renderSelectedDate() {
+  const records = days.filter(d=>d.date===selectedDate);
+  const due = allDeadlinesFor(selectedDate);
+  const entries = checklistEntriesFor(selectedDate);
+  const info = weekdayInfo(selectedDate);
+  const doneCount = entries.filter(entry=>completedTasks.has(entry.key)).length;
+  let html = `<div class="selected-head"><div><h3>Registro del ${safe(dateLong(selectedDate))}</h3><p>Consulta las tareas y el contenido de esta jornada</p></div><span class="day-chip">${safe(info.label)}</span></div>`;
+  html += `<section class="task-check-panel" aria-label="Checklist de tareas para este día">
+    <div class="task-check-head"><div><h4>Tareas para este día</h4><p>Marca las que ya completaste. Tu progreso se guarda en este dispositivo.</p></div><span class="task-progress">${doneCount}/${entries.length} hechas</span></div>`;
+  if (!entries.length) {
+    html += `<div class="task-check-empty">No hay tareas registradas ni entregas señaladas para esta fecha.</div>`;
+  } else {
+    const groups = ["Registradas en este día","Con entrega para este día"];
+    groups.forEach(group=>{
+      const groupEntries = entries.filter(entry=>entry.group===group);
+      if (!groupEntries.length) return;
+      html += `<div class="task-check-group"><h5>${safe(group)}</h5><div class="task-check-list">`;
+      groupEntries.forEach(entry=>{
+        const checked = completedTasks.has(entry.key);
+        html += `<label class="task-check-item${checked?" done":""}">
+          <input type="checkbox" data-task-key="${safe(entry.key)}" ${checked?"checked":""} aria-label="Marcar como completada: ${safe(entry.task.text)}">
+          <span class="task-check-box" aria-hidden="true"></span>
+          <span class="task-check-copy"><strong>${safe(entry.subject)}${entry.source?` · ${safe(entry.source)}`:""}</strong><span>${safe(entry.task.text)}</span></span>
+        </label>`;
+      });
+      html += `</div></div>`;
+    });
+  }
+  html += `</section>`;
+  if (!records.length && !due.length) {
+    html += `<div class="no-day-content">Todavía no hay información para este día. Cuando importes today.json o un HTML de Taskbase con esta fecha, sus materias y actividades aparecerán aquí.</div>`;
+  } else if (!records.length && due.length) {
+    html += `<div class="no-day-content">No hay un registro de clase importado para esta fecha. Las tareas con entrega hoy aparecen en la checklist anterior.</div>`;
+  }
+  records.forEach(day=>{
+    html += `<article class="record-preview"><h4>${safe(day.title)}</h4><p>${safe(day.description)}</p>`;
+    day.subjects.forEach(subject=>{
+      html += `<div class="subject-preview"><strong>${safe(subject.name)}</strong>`;
+      if (subject.topic) html += `<p><b>${safe(subject.topic)}</b></p>`;
+      const summary = summaryText(subject);
+      if (summary) html += `<p>${safe(summary)}</p>`;
+      subject.tasks.forEach(task=>{html += taskMarkup(task);});
+      if (subject.materials.length) html += `<p><b>Materiales:</b> ${subject.materials.map(safe).join(", ")}</p>`;
+      if (subject.note) html += `<p><i>${safe(subject.note)}</i></p>`;
+      html += `</div>`;
+    });
+    html += `</article>`;
+  });
+  $("selectedPanel").innerHTML = html;
+  $("selectedPanel").querySelectorAll("[data-task-key]").forEach(box=>box.addEventListener("change",()=>{
+    const key=box.dataset.taskKey;
+    if (box.checked) completedTasks.add(key); else completedTasks.delete(key);
+    persistCompletedTasks();
+    box.closest(".task-check-item")?.classList.toggle("done",box.checked);
+    updateChecklistProgress();
+  }));
+}
+function renderCalendar() {
+  const p = dateParts(visibleMonth + "-01") || dateParts(localToday());
+  const year=p.year, month=p.month;
+  $("monthTitle").textContent = new Intl.DateTimeFormat("es-EC",{month:"long",year:"numeric"}).format(new Date(Date.UTC(year,month,1,12)));
+  const firstDay = new Date(Date.UTC(year,month,1,12)).getUTCDay();
+  const offset = (firstDay + 6) % 7;
+  const daysInMonth = new Date(Date.UTC(year,month+1,0,12)).getUTCDate();
+  const totalCells = Math.ceil((offset+daysInMonth)/7)*7;
+  const prevMonthDays = new Date(Date.UTC(year,month,0,12)).getUTCDate();
+  let html = "";
+  for (let i=0;i<totalCells;i++) {
+    let dayNum = i-offset+1, date, outside=false;
+    if (dayNum < 1) { date=isoFromParts(year,month-1,prevMonthDays+dayNum); outside=true; }
+    else if (dayNum > daysInMonth) { date=isoFromParts(year,month+1,dayNum-daysInMonth); outside=true; }
+    else date=isoFromParts(year,month,dayNum);
+    const info=weekdayInfo(date);
+    const entries=checklistEntriesFor(date);
+    const hasRecord=days.some(day=>day.date===date);
+    const classes=["cal-cell"];
+    if (outside) classes.push("outside");
+    if (date===selectedDate) classes.push("selected");
+    if (date===localToday()) classes.push("today");
+    const marker=entries.length
+      ? `<span class="cal-count" aria-hidden="true">${entries.length}</span>`
+      : hasRecord ? `<span class="cal-dot" aria-hidden="true"></span>` : "";
+    const ariaExtra=entries.length?`, ${entries.length} tarea(s) para este día`:hasRecord?", tiene registro de clase":"";
+    html += `<button class="${classes.join(" ")}" data-date="${date}" aria-label="${safe(dateLong(date))}${ariaExtra}">
+      <span class="cal-date">${dateAtNoon(date).getUTCDate()}</span>
+      <span class="cal-weeklabel"><span class="cal-weekname">${safe(info.short)}</span><span class="cal-mark">${safe(info.symbol)}</span></span>
+      <span class="cal-markers">${marker}</span>
+    </button>`;
+  }
+  $("calendarGrid").innerHTML=html;
+  $("calendarGrid").querySelectorAll("[data-date]").forEach(button=>button.addEventListener("click",()=>{
+    selectedDate=button.dataset.date;
+    const chosen=dateParts(selectedDate);
+    visibleMonth=isoFromParts(chosen.year,chosen.month,1).slice(0,7);
+    renderCalendar();
+    if (window.matchMedia("(max-width:720px)").matches) {
+      $("selectedPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  }));
+  renderSelectedDate();
+}
+function changeMonth(delta) {
+  const p=dateParts(visibleMonth+"-01");
+  const d=new Date(Date.UTC(p.year,p.month+delta,1,12));
+  visibleMonth=isoFromParts(d.getUTCFullYear(),d.getUTCMonth(),1).slice(0,7);
+  selectedDate=visibleMonth+"-01";
+  renderCalendar();
+}
+function renderHistory() {
+  const q=$("search").value.trim().toLocaleLowerCase("es-EC");
+  const filtered=days.filter(d=>{
+    const content=d.subjects.map(s=>[
+      s.name,s.topic,s.summary,s.activities.join(" "),
+      s.tasks.map(t=>t.text+" "+defaultDeadlineLabel(t.deadline)).join(" "),
+      s.note
+    ].join(" ")).join(" ");
+    return (d.date+" "+d.title+" "+d.description+" "+content).toLocaleLowerCase("es-EC").includes(q);
+  }).sort((a,b)=>b.date.localeCompare(a.date));
+  $("dayCount").textContent=days.length;
+  $("subjectCount").textContent=days.reduce((n,d)=>n+d.subjects.length,0);
+  $("taskCount").textContent=days.reduce((n,d)=>n+d.subjects.reduce((m,s)=>m+s.tasks.length,0),0);
+  $("days").innerHTML=filtered.length?filtered.map(d=>`
+    <article class="day">
+      <div class="day-top">
+        <div><h3>${safe(d.calendar.label)}</h3><div class="date">${safe(dateLong(d.date))} · ${safe(d.title)}</div></div>
+        <span class="pill">${d.subjects.length} materia${d.subjects.length===1?"":"s"}</span>
+      </div>
+      <div class="desc">${safe(d.description)}</div>
+      <div class="day-actions">
+        <button class="btn primary" data-open="${safe(d.id)}">Ver en calendario</button>
+        <button class="btn" data-export="${safe(d.id)}">Compartir archivo</button>
+        <button class="btn" data-delete="${safe(d.id)}">Eliminar</button>
+      </div>
+    </article>`).join(""):`<div class="empty"><b>${days.length?"No hay resultados":"Todavía no tienes días guardados"}</b>${days.length?"Prueba otra búsqueda.":"Importa today.json o un HTML de Taskbase para que el calendario empiece a llenarse."}</div>`;
+  $("days").querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>{
+    const d=days.find(x=>x.id===b.dataset.open); if(!d)return;
+    selectedDate=d.date; visibleMonth=d.date.slice(0,7); renderCalendar();
+    $("selectedPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }));
+  $("days").querySelectorAll("[data-export]").forEach(b=>b.addEventListener("click",()=>exportDay(b.dataset.export)));
+  $("days").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>removeDay(b.dataset.delete)));
+}
+function render() { renderCalendar(); renderHistory(); }
+function save() {
+  try { localStorage.setItem(STORE,JSON.stringify(days)); }
+  catch (_) { alert("No se pudo guardar el registro en este navegador. Revisa el espacio disponible."); }
+  render();
+}
+function load() {
+  try {
+    const saved=JSON.parse(localStorage.getItem(STORE)||"[]");
+    days=Array.isArray(saved)?saved.map(normalize):[];
+  } catch (_) { days=[]; }
+  try {
+    const checked=JSON.parse(localStorage.getItem(CHECK_STORE)||"[]");
+    completedTasks=new Set(Array.isArray(checked)?checked.filter(x=>typeof x==="string"):[]);
+  } catch (_) { completedTasks=new Set(); }
+  const today=localToday();
+  const hasToday=days.some(d=>d.date===today)||allDeadlinesFor(today).length>0;
+  selectedDate=hasToday?today:(days[0]?.date||today);
+  visibleMonth=selectedDate.slice(0,7);
+  render();
+}
+function openDay(id) {
+  const d=days.find(x=>x.id===id); if(!d)return;
+  const w=window.open("","_blank");
+  if(!w){alert("Tu navegador bloqueó la ventana.");return;}
+  w.document.write(dayHtml(d)); w.document.close();
+}
+function dayHtml(d) {
+  const subjectHtml=d.subjects.map((s,i)=>`
+    <section class="subject">
+      <div class="subject-head"><span class="number">${String(i+1).padStart(2,"0")}</span><h2>${safe(s.name)}</h2></div>
+      ${s.topic?`<p><strong>${safe(s.topic)}</strong></p>`:""}
+      ${s.summary?`<p>${safe(s.summary)}</p>`:""}
+      ${s.activities.length?`<ul>${s.activities.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>`:""}
+      ${s.tasks.length?`<div class="note"><strong>Tarea / pendiente:</strong><ul>${s.tasks.map(t=>`<li>${safe(t.text)}${defaultDeadlineLabel(t.deadline)?` <b>(${safe(defaultDeadlineLabel(t.deadline))})</b>`:""}</li>`).join("")}</ul></div>`:""}
+      ${s.materials.length?`<p><strong>Materiales:</strong> ${s.materials.map(safe).join(", ")}</p>`:""}
+      ${s.note?`<div class="note">${safe(s.note)}</div>`:""}
+    </section>`).join("");
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+  <title>${safe(d.title)} · taskbase</title><style>
+  :root{--blue:#155eef;--ink:#14213d;--muted:#64748b;--line:#e5ebf5}*{box-sizing:border-box}
+  body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f5f8ff;color:var(--ink);margin:0;padding:25px}
+  .wrap{max-width:850px;margin:auto}.hero{background:linear-gradient(120deg,#155eef,#1246c8);color:white;padding:28px;border-radius:22px}
+  .hero small{font-weight:800;letter-spacing:.09em;text-transform:uppercase;opacity:.8}.hero h1{margin:9px 0;font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.08}
+  .hero p{margin:0;color:#e1eaff;line-height:1.5}.subjects{display:flex;flex-direction:column;gap:13px;margin:18px 0}
+  .subject{background:white;border:1px solid var(--line);border-radius:16px;padding:19px 21px}
+  .subject-head{display:flex;align-items:center;gap:11px;margin-bottom:8px}.number{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:11px;background:#edf3ff;color:#155eef;font-weight:850}
+  .subject h2{margin:0;font-size:1.08rem}.subject p{line-height:1.58;margin:8px 0;color:#334155}
+  .subject ul{margin:8px 0 0;padding-left:22px;line-height:1.65}.note{margin-top:11px;padding:10px 12px;border-left:3px solid #8db2ff;background:#f3f7ff;border-radius:0 9px 9px 0;color:#536681;font-size:.9rem;line-height:1.5}
+  .muted{color:#7b8799;font-size:.82rem;text-align:center;margin-top:24px}@media(max-width:600px){body{padding:14px}.hero{padding:22px}.subject{padding:16px}}
+  </style></head><body><main class="wrap">
+  <div class="hero"><small>taskbase · ${safe(d.calendar.label)}</small><h1>${safe(d.title)}</h1><p>${safe(dateLong(d.date))} · ${safe(d.description)}</p></div>
+  <div class="subjects">${subjectHtml}</div><p class="muted">Registro de Taskbase · vista por materia</p></main><script type="application/json" id="TASKBASE_DAY">${JSON.stringify({app:"taskbase-day",version:2,...d}).replace(/</g,"\\u003c")}</scr${"ipt"}></body></html>`;
+}
+function readFileAsText(file) {
+  return new Promise((resolve,reject)=>{
+    // FileReader has broader compatibility with Safari on iPhone/iPad and files
+    // selected from iCloud Drive or the iOS Files app than relying on File.text().
+    if (typeof FileReader !== "undefined") {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result ?? ""));
+      reader.onerror = () => reject(new Error("Safari no pudo leer el archivo. Guarda una copia en Archivos e inténtalo de nuevo."));
+      reader.onabort = () => reject(new Error("La lectura del archivo fue cancelada."));
+      reader.readAsText(file, "UTF-8");
+      return;
+    }
+    if (typeof file.text === "function") {
+      file.text().then(resolve,reject);
+      return;
+    }
+    reject(new Error("Este navegador no permite leer el archivo seleccionado."));
+  });
+}
+function parseTaskbaseFile(file, rawText) {
+  const txt = String(rawText ?? "").replace(/^\uFEFF/, "").trim();
+  if (!txt) throw new Error("El archivo está vacío.");
+  const name = String(file?.name || "").toLocaleLowerCase("es-EC");
+  const isJsonByName = /\.(json|tbday)$/i.test(name);
+  const startsAsJson = /^[{[]/.test(txt);
+  if (isJsonByName || startsAsJson) {
+    let obj;
+    try { obj = JSON.parse(txt); }
+    catch (_) { throw new Error("El archivo debería ser JSON, pero su contenido no es un JSON válido. Usa el today.json original."); }
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+      throw new Error("El JSON no contiene un registro diario válido de Taskbase.");
+    }
+    // A complete Taskbase backup is also a supported JSON file.
+    if (obj.app === "taskbase" && Array.isArray(obj.days)) return obj;
+    const date = obj.date || obj.fecha;
+    const subjects = obj.subjects ?? obj.materias ?? obj.content;
+    const hasSubjects = Array.isArray(subjects) || (subjects && typeof subjects === "object");
+    if (!dateParts(date) || !hasSubjects) {
+      throw new Error("Este JSON no parece ser today.json: debe incluir una fecha válida y las materias del día.");
+    }
+    return obj;
+  }
+  // Only HTML exported by Taskbase includes the structured payload we can read.
+  const mime = String(file?.type || "").toLowerCase();
+  if (/\.html?$/i.test(name) || mime === "text/html" || /^<!doctype\s+html|^<html[\s>]|^<(head|body|meta|div|main|section|article)\b/i.test(txt)) {
+    return extractHtml(txt);
+  }
+  throw new Error("Formato no compatible. Importa today.json o un HTML exportado directamente desde Taskbase.");
+}
+async function importFile(file) {
+  try {
+    const txt=await readFileAsText(file);
+    const obj=parseTaskbaseFile(file,txt);
+    if (obj && obj.app==="taskbase" && Array.isArray(obj.days)) {
+      if (!confirm("Este archivo contiene un respaldo completo de Taskbase. ¿Quieres reemplazar los registros y las tareas marcadas de este dispositivo?")) return;
+      days=obj.days.map(normalize).sort((a,b)=>b.date.localeCompare(a.date));
+      completedTasks=new Set(Array.isArray(obj.completedTasks)?obj.completedTasks.filter(x=>typeof x==="string"):[]);
+      persistCompletedTasks();
+      const today=localToday();
+      selectedDate=days.some(d=>d.date===today)?today:(days[0]?.date||today);
+      visibleMonth=selectedDate.slice(0,7);
+      save();
+      alert("¡Respaldo restaurado! Se recuperaron los registros y el estado de las tareas.");
+      return;
+    }
+    const item=normalize(obj);
+    const ix=days.findIndex(d=>d.date===item.date&&d.title===item.title);
+    if (ix>=0) {
+      if (!confirm("Ya existe un registro de ese día. ¿Quieres reemplazarlo?")) return;
+      days[ix]=item;
+    } else days.push(item);
+    days.sort((a,b)=>b.date.localeCompare(a.date));
+    selectedDate=item.date;
+    visibleMonth=item.date.slice(0,7);
+    save();
+    $("selectedPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+    alert("¡Día importado! El calendario ya muestra la información del archivo.");
+  } catch(e) { alert("No se pudo importar: "+e.message); }
+}
+function exportDay(id) {
+  const d=days.find(x=>x.id===id); if(!d)return;
+  download(JSON.stringify({app:"taskbase-day",version:2,...d},null,2),`taskbase-${d.date}.tbday`,"application/json");
+}
+function download(content,name,type) {
+  const blob=new Blob([content],{type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function removeDay(id) {
+  const d=days.find(x=>x.id===id); if(!d)return;
+  if (confirm(`¿Eliminar el registro de ${d.title}?`)) {
+    days=days.filter(x=>x.id!==id);
+    if (selectedDate===d.date) selectedDate=days[0]?.date||localToday();
+    visibleMonth=selectedDate.slice(0,7);
+    save();
+  }
+}
+function choose() { $("fileInput").click(); }
+$("importTop").addEventListener("click",choose);
+$("importHero").addEventListener("click",choose);
+$("fileInput").addEventListener("change",async e=>{
+  const input=e.currentTarget;
+  const file=input.files && input.files[0];
+  if (!file) return;
+  await importFile(file);
+  // Reset only after the async read is complete; this also permits selecting
+  // the same file again on iOS when the user needs to retry.
+  input.value="";
+});
+$("search").addEventListener("input",renderHistory);
+$("prevMonth").addEventListener("click",()=>changeMonth(-1));
+$("nextMonth").addEventListener("click",()=>changeMonth(1));
+$("todayBtn").addEventListener("click",()=>{
+  selectedDate=localToday(); visibleMonth=selectedDate.slice(0,7); renderCalendar();
+});
+const tutorialSteps = [
+  {
+    title:"Consigue un archivo .tbday, .json o .html de Taskbase",
+    text:"Taskbase solamente puede leer archivos .tbday, .json y .html que contengan un registro válido de Taskbase. Para comenzar, consigue el archivo del día que te compartieron; ese es el que debes importar en Taskbase."
+  },
+  {
+    title:"Importa el archivo correcto",
+    text:"Presiona «Adjuntar contenido del día» y elige el archivo .tbday, .json o .html que te compartieron. También puedes arrastrarlo al recuadro inferior."
+  },
+  {
+    title:"Revisa lo que pasó en clase",
+    text:"Cuando el archivo se importe, podrás consultar el registro organizado por materias y revisar el calendario, las actividades y las tareas incluidas en esa jornada."
+  },
+  {
+    title:"Taskbase todavía está en beta",
+    text:"Taskbase es una versión temprana y todavía tiene funciones pendientes. Por ahora, sirve para consultar el registro de lo que sucede durante el día y marcar las tareas que ya completaste. Aún no permite que los estudiantes suban fotos para que todos puedan verlas; tampoco puedo agregar fotos a los archivos .tbday. Además, todavía no cuenta con otras funciones de inteligencia artificial."
+  }
+];
+let tutorialIndex = 0;
+function renderTutorialStep() {
+  const step = tutorialSteps[tutorialIndex];
+  $("tutorialStepNumber").textContent = `PASO ${tutorialIndex + 1}`;
+  $("tutorialStepTitle").textContent = step.title;
+  $("tutorialStepText").textContent = step.text;
+  $("tutorialStepCount").textContent = `Paso ${tutorialIndex + 1} de ${tutorialSteps.length}`;
+  $("tutorialPrev").disabled = tutorialIndex === 0;
+  $("tutorialNext").textContent = tutorialIndex === tutorialSteps.length - 1 ? "Entendido" : "Siguiente";
+  $("tutorialDots").innerHTML = tutorialSteps.map((_,index)=>
+    `<span class="tutorial-dot${index === tutorialIndex ? " active" : ""}"></span>`
+  ).join("");
+}
+function openTutorial() {
+  tutorialIndex = 0;
+  renderTutorialStep();
+  $("tutorialOverlay").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  $("tutorialClose").focus();
+}
+function closeTutorial() {
+  $("tutorialOverlay").classList.add("hidden");
+  document.body.style.overflow = "";
+  $("howBtn").focus();
+}
+$("howBtn").addEventListener("click",openTutorial);
+$("tutorialClose").addEventListener("click",closeTutorial);
+$("tutorialOverlay").addEventListener("click",event=>{
+  if (event.target === $("tutorialOverlay")) closeTutorial();
+});
+$("tutorialPrev").addEventListener("click",()=>{
+  if (tutorialIndex > 0) { tutorialIndex--; renderTutorialStep(); }
+});
+$("tutorialNext").addEventListener("click",()=>{
+  if (tutorialIndex < tutorialSteps.length - 1) { tutorialIndex++; renderTutorialStep(); }
+  else closeTutorial();
+});
+document.addEventListener("keydown",event=>{
+  if (event.key === "Escape" && !$("tutorialOverlay").classList.contains("hidden")) closeTutorial();
+});
+$("exportBtn").addEventListener("click",()=>download(
+  JSON.stringify({app:"taskbase",version:3,days,completedTasks:[...completedTasks]},null,2),
+  "taskbase-mi-registro.json","application/json"
+));
+$("drop").addEventListener("dragover",e=>{e.preventDefault();$("drop").classList.add("drag");});
+$("drop").addEventListener("dragleave",()=> $("drop").classList.remove("drag"));
+$("drop").addEventListener("drop",e=>{
+  e.preventDefault(); $("drop").classList.remove("drag");
+  if(e.dataTransfer.files[0]) importFile(e.dataTransfer.files[0]);
+});
+load();
+</script>
+</body>
+</html>
