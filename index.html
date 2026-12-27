@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#155eef">
-<title>taskbase v3 · lo que pasó en el salón</title>
+<title>Taskbase</title>
 <style>
 :root{
   --blue:#155eef;--blue2:#0d43bd;--ink:#14213d;--muted:#64748b;
@@ -230,14 +230,220 @@ button{cursor:pointer}
  .cal-count,.due-count{font-size:.5rem;padding:2px 3px}
  .legend-item{font-size:.65rem}
 }
+
+/* Taskbase v4: navegación, páginas, horario y tema */
+.menu-toggle{font-size:1.15rem;padding:9px 13px}
+.topbar{justify-content:flex-start}.topbar .brand{flex:1}
+.sidebar{position:fixed;z-index:120;inset:0 auto 0 0;width:min(300px,84vw);background:var(--card);border-right:1px solid var(--line);box-shadow:18px 0 55px #0b1c3520;transform:translateX(-110%);transition:transform .24s ease;padding:22px 17px}
+.sidebar.open{transform:translateX(0)}
+.nav-backdrop{position:fixed;inset:0;background:#07132670;z-index:110;opacity:0;pointer-events:none;transition:opacity .2s}
+.nav-backdrop.show{opacity:1;pointer-events:auto}
+.side-brand{display:flex;align-items:center;gap:11px;font-size:1.25rem;font-weight:850;margin-bottom:30px}
+.side-brand #sideClose{margin-left:auto;border:0;background:transparent;font-size:1.6rem;color:var(--muted)}
+.sidebar nav{display:grid;gap:7px}
+.nav-item{display:flex;align-items:center;gap:13px;text-align:left;border:0;background:transparent;color:var(--ink);padding:14px 13px;border-radius:12px;font-weight:750}
+.nav-item.active,.nav-item:hover{background:var(--soft);color:var(--blue)}
+.page{display:none}.page.active{display:block}
+.page#page-history .sectionhead:first-child{margin-top:10px}
+.generator-frame-wrap{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+#generatorFrame{display:block;width:100%;height:760px;border:0;background:white}
+.generator-help{margin-top:15px}.generator-help h3{margin:0 0 8px}.generator-help p{line-height:1.6;color:var(--muted)}
+.schedule-wrap{padding:0;overflow:hidden;margin-bottom:28px}
+.schedule-scroll{overflow-x:auto}
+.schedule-table{width:100%;border-collapse:collapse;min-width:650px;background:var(--card)}
+.schedule-table th,.schedule-table td{padding:12px 13px;border:1px solid var(--line);text-align:left}
+.schedule-table thead th{background:var(--soft);font-weight:850}
+.schedule-table tbody th{background:var(--soft);white-space:nowrap}
+.schedule-table td:empty{background:color-mix(in srgb,var(--bg) 55%,var(--card))}
+#page-home .summary{margin-top:20px}
+.latest-record{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:0 0 24px;box-shadow:var(--shadow)}
+.latest-record h2{font-size:1.05rem;margin:0 0 5px}.latest-record p{margin:0;color:var(--muted);font-size:.88rem}
+.latest-record .latest-action{white-space:nowrap}
+@media(max-width:600px){.shell{padding:15px 13px 40px}.topbar{gap:9px}.topbar .brand{font-size:1.08rem}.topbar .brand small{display:none}.latest-record{align-items:flex-start;flex-direction:column}.latest-record .latest-action{width:100%}#generatorFrame{height:820px}.schedule-table th,.schedule-table td{padding:10px}}
+/* Dark theme */
+body.dark{--ink:#e7edf8;--muted:#a5b2c7;--line:#29364b;--bg:#0b1220;--card:#121d2e;--soft:#1b2b44;--shadow:0 5px 18px #0004;color:var(--ink)}
+body.dark .btn,body.dark .icon-btn,body.dark .calendar-panel,body.dark .cal-cell,body.dark .record-preview,body.dark .selected-panel,body.dark .schedule-table{background:var(--card);color:var(--ink);border-color:var(--line)}
+body.dark .hero{filter:saturate(.85)}
+body.dark .cal-cell.selected,body.dark .nav-item.active{background:#1a3155}
+body.dark .cal-task{background:#20385d;color:#d9e7ff}
+body.dark .calendar-legend .legend-item{background:var(--soft);border-color:var(--line);color:var(--muted)}
+body.dark .schedule-table thead th,body.dark .schedule-table tbody th{background:var(--soft)}
+body.dark .drop{background:var(--card);border-color:var(--line)}
+
+
+
+/* v4.1 responsive layout and navigation */
+:root{--drawer-width:300px}
+html{scroll-behavior:smooth}
+body{min-width:320px;overflow-x:hidden}
+.shell{width:min(100%,1240px);padding:22px clamp(14px,3vw,34px) 48px}
+.topbar{position:sticky;top:0;z-index:90;margin:0 calc(clamp(14px,3vw,34px)*-1) 24px;padding:12px clamp(14px,3vw,34px);background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);align-items:center}
+.menu-toggle{width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:13px;font-size:0;flex:0 0 auto}
+.menu-toggle::before,.menu-toggle::after,.menu-toggle span{content:"";display:block;width:19px;height:2px;background:currentColor;border-radius:3px;position:absolute}
+.menu-toggle{position:relative}
+.menu-toggle::before{transform:translateY(-6px)}
+.menu-toggle::after{transform:translateY(6px)}
+.topbar .brand{flex:1;min-width:0}
+.topbar .brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.topbar-actions .btn{white-space:nowrap}
+.sidebar{width:min(var(--drawer-width),88vw);padding:20px 16px calc(24px + env(safe-area-inset-bottom));transform:translateX(-105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:24px 0 70px #07132635;display:flex;flex-direction:column}
+.sidebar.open{transform:translateX(0)}
+.side-brand{min-height:48px;margin:0 0 28px;padding:0 4px;font-size:1.2rem;letter-spacing:-.04em}
+.side-brand .mark{width:38px;height:38px}
+#sideClose{width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
+.sidebar nav{gap:5px}
+.nav-item{min-height:48px;font-size:.94rem}
+.nav-item .nav-symbol{width:22px;text-align:center;font-size:1.1rem}
+.nav-backdrop{z-index:105;backdrop-filter:blur(2px)}
+.sidebar{z-index:110}
+.page{width:100%;min-width:0}
+.page.active{display:block;animation:pageIn .18s ease}
+@keyframes pageIn{from{opacity:.7;transform:translateY(4px)}to{opacity:1;transform:none}}
+#page-home .hero{margin-top:0}
+#page-home .latest-record{margin-top:18px}
+#page-home .summary{margin:18px 0 25px}
+#page-home .schedule-wrap{margin-bottom:8px}
+#page-history .toolbar{align-items:center}
+#page-history .search{min-width:0}
+#page-history .drop{margin-top:18px}
+#page-history .footer{padding-bottom:10px}
+.generator-frame-wrap{width:100%;min-height:650px}
+#generatorFrame{height:760px;min-height:650px}
+.schedule-scroll{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.schedule-table{min-width:680px}
+.schedule-table th:first-child{position:sticky;left:0;z-index:2}
+.schedule-table thead th:first-child{z-index:3}
+.schedule-table td{min-width:112px}
+button:focus-visible,input:focus-visible{outline:3px solid #155eef55;outline-offset:2px}
+body.dark .topbar{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+body.dark .schedule-table th:first-child{background:var(--soft)}
+@media(min-width:900px){
+ .shell{padding-top:18px}
+ .hero{padding:42px 46px}
+ #page-home .calendar-panel{padding:22px}
+ #page-home .cal-cell{min-height:108px;height:108px}
+ .summary{gap:16px}
+ .sidebar{width:310px}
+}
+@media(max-width:720px){
+ .shell{padding:10px 12px 30px}
+ .topbar{margin:0 -12px 17px;padding:9px 12px;gap:10px}
+ .topbar .brand{font-size:1.08rem;gap:9px}
+ .topbar .brand small{display:none}
+ .topbar .mark{width:36px;height:36px;border-radius:11px}
+ .topbar-actions{gap:6px}
+ .topbar-actions #importTop{font-size:.76rem;padding:9px 10px}
+ .theme-toggle{width:40px;height:40px;padding:0}
+ .hero{padding:25px 21px;border-radius:20px}
+ .hero h1{font-size:clamp(1.9rem,8vw,2.6rem)}
+ .hero p{font-size:.88rem}
+ .hero-actions{gap:8px}
+ .hero-actions .btn{width:100%;white-space:normal}
+ .latest-record{padding:15px;gap:12px}
+ .latest-record .latest-action{width:100%}
+ .summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .stat{padding:12px 9px;border-radius:14px}
+ .stat strong{font-size:1.22rem}
+ .stat span{font-size:.66rem;line-height:1.3}
+ .sectionhead{margin:24px 0 12px}
+ .sectionhead h2{font-size:1.18rem}
+ .sectionhead p{font-size:.82rem;line-height:1.45}
+ .calendar-panel{padding:10px;border-radius:15px}
+ .weekdays,.calendar-grid{gap:3px}
+ .cal-cell{height:66px;min-height:66px;padding:6px 2px;border-radius:8px}
+ .cal-cell.selected{padding:5px 1px}
+ .cal-date{font-size:.82rem}
+ .cal-weeklabel{font-size:.64rem}
+ .calendar-legend{gap:4px}
+ .legend-item{font-size:.59rem;padding:4px 6px}
+ .selected-panel{padding:10px}
+ .schedule-wrap{border-radius:14px}
+ .schedule-table{min-width:660px;font-size:.84rem}
+ .schedule-table th,.schedule-table td{padding:10px 9px}
+ .generator-frame-wrap{min-height:700px;border-radius:14px}
+ #generatorFrame{height:790px;min-height:790px}
+ #page-history .toolbar{flex-direction:column;align-items:stretch}
+ #page-history .toolbar .btn{width:100%}
+ .day{padding:15px;border-radius:15px}
+ .day-actions .btn{flex:1}
+}
+@media(max-width:380px){
+ .shell{padding-left:9px;padding-right:9px}
+ .topbar{margin-left:-9px;margin-right:-9px;padding-left:9px;padding-right:9px}
+ .topbar-actions #importTop{font-size:0;width:40px;height:40px;padding:0}
+ .topbar-actions #importTop::first-letter{font-size:1.2rem}
+ .summary{gap:5px}
+ .stat{padding:10px 6px}
+ .stat strong{font-size:1.1rem}
+ .stat span{font-size:.61rem}
+ .cal-cell{height:59px;min-height:59px}
+ .cal-date{font-size:.78rem}
+ .legend-item{font-size:.55rem}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* v4.2: modo oscuro completo y pie del menú */
+.side-footer{margin-top:auto;padding:16px 8px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.78rem;line-height:1.7;text-align:center}
+.side-footer strong{display:block;color:var(--ink)}
+body.dark{color-scheme:dark}
+body.dark #dayOfferYes{background:var(--blue);border-color:var(--blue);color:#fff}
+.calendar-panel{scroll-margin-top:80px}
+.latest-record.has-new{border-color:var(--blue)}
+.latest-action:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+body.dark .latest-record .latest-action:not(:disabled){background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.danger{color:#b42318;border-color:#f3c5c0}
+body.dark .btn.danger{color:#ff9d96;border-color:#6b3135}
+body.dark :is(.day,.search,.task-check-panel,.task-check-empty,.no-day-content,.tutorial-dialog,.tutorial-close){background:var(--card);color:var(--ink);border-color:var(--line)}
+body.dark #generatorFrame{background:#081426}
+body.dark :is(.task-check-item,.task-check-box,.preview-task,.tutorial-slide){background:var(--soft);border-color:var(--line)}
+body.dark .task-check-box{border-color:#7185a6}
+body.dark .task-check-item input:checked+.task-check-box{border-color:#155eef}
+body.dark .task-check-item.done{background:#132b25;border-color:#24483b}
+body.dark :is(.pill,.day-chip,.task-progress,.cal-count,.tutorial-step-number){background:#20385d;color:#d9e7ff}
+body.dark :is(.due-count,.deadline-chip){background:#3b2f15;color:#f7d58b}
+body.dark .due-item{background:#2a2415;border-color:#4d4020}
+body.dark :is(.task-check-group,.subject-preview,.calendar-legend){border-color:var(--line)}
+body.dark :is(.record-preview>p,.subject-preview p,.preview-list,.task-check-group h5,.task-check-copy strong,.task-check-empty,.no-day-content,.tutorial-slide p,.cal-weeklabel,.cal-task small,.footer-credit){color:var(--muted)}
+body.dark .task-check-copy span{color:var(--ink)}
+body.dark .task-check-item.done .task-check-copy :is(span,strong){color:#8fb5a2}
+body.dark .tutorial-dot:not(.active){background:#3a4b69}
+body.dark .hero .btn.primary{background:#0b1220;color:#e7edf8;border-color:#3a4b69}
 </style>
 </head>
 <body>
 <main class="shell">
+
 <header class="topbar">
+  <button class="menu-toggle btn" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false"><span></span></button>
   <div class="brand"><div class="mark">T</div><div>taskbase<small>lo que pasó en el salón, en un solo lugar</small></div></div>
-  <button class="btn" id="importTop">＋ Importar día</button>
+  <div class="topbar-actions">
+    <button class="btn theme-toggle" id="themeToggle" type="button" title="Cambiar tema" aria-label="Cambiar tema">◐</button>
+    <button class="btn" id="importTop" type="button">＋ Importar día</button>
+  </div>
 </header>
+<div class="nav-backdrop" id="navBackdrop"></div>
+<aside class="sidebar" id="sidebar" aria-label="Menú principal" aria-hidden="true">
+  <div class="side-brand"><div class="mark">T</div><span>taskbase</span><button class="btn" id="sideClose" type="button" aria-label="Cerrar menú">×</button></div>
+  <nav>
+    <button class="nav-item active" type="button" data-page="home"><span class="nav-symbol">⌂</span><span>Inicio</span></button>
+    <button class="nav-item" type="button" data-page="generator"><span class="nav-symbol">＋</span><span>Generador</span></button>
+    <button class="nav-item" type="button" data-page="history"><span class="nav-symbol">▤</span><span>Historial de clase</span></button>
+  </nav>
+  <div class="side-footer"><strong>Creado por Mateo</strong>Taskbase v4.5.1</div>
+</aside>
+<div class="tutorial-overlay hidden" id="dayOffer" role="dialog" aria-modal="true" aria-labelledby="dayOfferTitle">
+  <div class="tutorial-dialog" style="max-width:420px">
+    <h2 id="dayOfferTitle">No tienes un registro de este día</h2>
+    <p class="tutorial-intro" id="dayOfferText"></p>
+    <div class="tutorial-actions"><button class="btn" id="dayOfferNo" type="button">No</button><button class="btn primary" id="dayOfferYes" type="button">Sí, descargar</button></div>
+  </div>
+</div>
+<div class="page active" id="page-home">
+<section class="latest-record" aria-label="Registro más reciente">
+  <div><h2>¡Registro nuevo hoy!</h2><p id="latestRecordStatus">Aún no hay un registro nuevo disponible.</p></div>
+  <button class="btn primary latest-action" id="latestDownload" type="button" disabled>Descargar registro</button>
+</section>
 
 <section class="hero">
   <div class="hero-geometry" aria-hidden="true">
@@ -284,12 +490,20 @@ button{cursor:pointer}
   <section class="selected-panel" id="selectedPanel" aria-live="polite"></section>
 </section>
 
-<div class="sectionhead">
+<div class="sectionhead"><div><h2>Horario de clases</h2><p>Tu horario semanal, organizado por jornada.</p></div></div>
+<section class="panel schedule-wrap"><div class="schedule-scroll"><table class="schedule-table"><thead><tr><th>Hora</th><th>Lunes</th><th>Martes</th><th>Miércoles</th><th>Jueves</th><th>Viernes</th></tr></thead><tbody><tr><th>07h15</th><td>Cívica</td><td>Emprendimiento</td><td>Lengua</td><td>Física</td><td>Lengua</td></tr><tr><th>08h00</th><td>Inglés</td><td>Matemática</td><td>Robótica</td><td>Inglés</td><td>Química</td></tr><tr><th>08h45</th><td>Física</td><td>Investigación</td><td>Cultura Física</td><td>Matemática</td><td>Emprendimiento</td></tr><tr><th>09h30</th><td>Física</td><td>Química</td><td>Química</td><td>Matemática</td><td>Lectura Crítica</td></tr><tr><th>10h15</th><td></td><td></td><td></td><td></td><td></td></tr><tr><th>10h30</th><td>Matemática</td><td>Lengua</td><td>Biología</td><td>Robótica</td><td>Ciudadanía</td></tr><tr><th>11h10</th><td>Historia</td><td>Biología</td><td>Filosofía</td><td>Filosofía</td><td>Inglés</td></tr><tr><th>11h50</th><td>Lengua</td><td>Historia</td><td>Inglés</td><td>Lengua</td><td>Inglés</td></tr><tr><th>12h30</th><td></td><td></td><td></td><td></td><td></td></tr><tr><th>12h50</th><td>ECA</td><td>Inglés</td><td>Matemática</td><td>ECA</td><td>Biología</td></tr><tr><th>13h30</th><td>Inglés</td><td>Inglés</td><td>Matemática</td><td>Ciudadanía</td><td>Cultura Física</td></tr><tr><th>14h10</th><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div></section></div>
+<section class="page" id="page-generator">
+  <div class="sectionhead"><div><h2>Generador</h2><p>Crea tu propio registro diario de Taskbase.</p></div></div>
+  <div class="generator-frame-wrap"><iframe id="generatorFrame" title="Generador de archivos TBDAY"></iframe></div>
+  <div class="generator-help panel"><h3>Cómo crear un registro</h3><p>Describe lo que ocurrió en cada hora de clase y pide a ChatGPT que organice la información sin repetir contenido. Incluye actividades, tareas, fechas de entrega y materiales. Copia el JSON generado, pégalo en el generador y descarga tu archivo .tbday.</p><button class="btn" id="copyPrompt">Copiar prompt para ChatGPT</button></div>
+</section>
+<section class="page" id="page-history"><div class="sectionhead">
   <div><h2>Historial de clases</h2><p>Todos los archivos importados, ordenados por fecha.</p></div>
 </div>
 <div class="toolbar">
   <input class="search" id="search" type="search" placeholder="Buscar fecha, materia, tema o tarea…">
   <button class="btn" id="exportBtn">Exportar mi registro</button>
+  <button class="btn danger" id="clearBtn" type="button">Borrar todo el registro</button>
 </div>
 <section class="days" id="days"></section>
 <div class="drop" id="drop">También puedes arrastrar aquí archivos .tbday, .json o .html con datos de Taskbase. No se admiten páginas HTML ajenas ni documentos de otros formatos.</div>
@@ -297,8 +511,8 @@ button{cursor:pointer}
   <div>Taskbase · registro académico local · tus datos y checklist se guardan en este navegador</div>
   <div class="footer-credit">Creado por Mateo</div>
 </div>
+</section>
 </main>
-
 <div class="tutorial-overlay hidden" id="tutorialOverlay" role="dialog" aria-modal="true" aria-labelledby="tutorialHeading">
   <section class="tutorial-dialog">
     <button class="tutorial-close" id="tutorialClose" type="button" aria-label="Cerrar tutorial">×</button>
@@ -606,6 +820,7 @@ function renderCalendar() {
     if (window.matchMedia("(max-width:720px)").matches) {
       $("selectedPanel").scrollIntoView({behavior:"smooth",block:"start"});
     }
+    offerDay(selectedDate);
   }));
   renderSelectedDate();
 }
@@ -645,12 +860,13 @@ function renderHistory() {
   $("days").querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>{
     const d=days.find(x=>x.id===b.dataset.open); if(!d)return;
     selectedDate=d.date; visibleMonth=d.date.slice(0,7); renderCalendar();
-    $("selectedPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+    showPage("home");
+    setTimeout(()=>document.querySelector(".calendar-panel").scrollIntoView({behavior:"smooth",block:"start"}),60);
   }));
   $("days").querySelectorAll("[data-export]").forEach(b=>b.addEventListener("click",()=>exportDay(b.dataset.export)));
   $("days").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>removeDay(b.dataset.delete)));
 }
-function render() { renderCalendar(); renderHistory(); }
+function render() { renderCalendar(); renderHistory(); renderLatest(); }
 function save() {
   try { localStorage.setItem(STORE,JSON.stringify(days)); }
   catch (_) { alert("No se pudo guardar el registro en este navegador. Revisa el espacio disponible."); }
@@ -785,7 +1001,7 @@ async function importFile(file) {
 }
 function exportDay(id) {
   const d=days.find(x=>x.id===id); if(!d)return;
-  download(JSON.stringify({app:"taskbase-day",version:2,...d},null,2),`taskbase-${d.date}.tbday`,"application/json");
+  download(JSON.stringify({app:"taskbase-day",version:2,...d},null,2),`Taskbase-${d.date}.tbday`,"application/octet-stream");
 }
 function download(content,name,type) {
   const blob=new Blob([content],{type});
@@ -875,20 +1091,193 @@ $("tutorialNext").addEventListener("click",()=>{
   if (tutorialIndex < tutorialSteps.length - 1) { tutorialIndex++; renderTutorialStep(); }
   else closeTutorial();
 });
-document.addEventListener("keydown",event=>{
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMenu();
   if (event.key === "Escape" && !$("tutorialOverlay").classList.contains("hidden")) closeTutorial();
 });
 $("exportBtn").addEventListener("click",()=>download(
   JSON.stringify({app:"taskbase",version:3,days,completedTasks:[...completedTasks]},null,2),
   "taskbase-mi-registro.json","application/json"
 ));
+$("clearBtn").addEventListener("click",()=>{
+  if(!days.length){alert("No hay registros para borrar.");return;}
+  if(!confirm(`¿Borrar todo el registro? Se eliminarán todos los días guardados (${days.length}) y las tareas marcadas. No se puede deshacer. Si quieres una copia, cancela y usa «Exportar mi registro».`))return;
+  days=[]; completedTasks=new Set();
+  selectedDate=localToday(); visibleMonth=selectedDate.slice(0,7);
+  $("search").value="";
+  persistCompletedTasks(); save();
+});
 $("drop").addEventListener("dragover",e=>{e.preventDefault();$("drop").classList.add("drag");});
 $("drop").addEventListener("dragleave",()=> $("drop").classList.remove("drag"));
 $("drop").addEventListener("drop",e=>{
   e.preventDefault(); $("drop").classList.remove("drag");
   if(e.dataTransfer.files[0]) importFile(e.dataTransfer.files[0]);
 });
+
+const GENERATOR_HTML = "\u003c!DOCTYPE html>\n\u003chtml lang=\"es\">\n\u003chead>\n  \u003cmeta charset=\"UTF-8\">\n  \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n  \u003cmeta name=\"theme-color\" content=\"#081426\">\n  \u003ctitle>Taskbase — Generador TBDAY\u003c/title>\n  \u003cstyle>\n    :root {\n      color-scheme: dark;\n      --bg: #081426;\n      --panel: #101f35;\n      --panel-2: #0b192c;\n      --line: #233955;\n      --text: #edf4ff;\n      --muted: #9db0c9;\n      --blue: #3987f6;\n      --blue-hover: #5598ff;\n      --success: #42d6a0;\n      --error: #ff7d86;\n      --warning: #f4c66b;\n    }\n    * { box-sizing: border-box; }\n    body {\n      margin: 0;\n      min-height: 100vh;\n      padding: 36px 18px;\n      background:\n        radial-gradient(ellipse at 50% -15%, rgba(45, 112, 204, .22), transparent 48%),\n        var(--bg);\n      color: var(--text);\n      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n      display: flex;\n      justify-content: center;\n      align-items: flex-start;\n    }\n    .app { width: 100%; max-width: 760px; }\n    header { margin: 8px 0 26px; }\n    .brand {\n      display: inline-flex;\n      align-items: center;\n      gap: 10px;\n      margin-bottom: 18px;\n      font-weight: 750;\n      font-size: 15px;\n      letter-spacing: .3px;\n    }\n    .brand-mark {\n      width: 31px; height: 31px; border-radius: 9px;\n      display: grid; place-items: center;\n      color: white; background: linear-gradient(145deg, #55a1ff, #2466d4);\n      box-shadow: 0 5px 18px rgba(46, 126, 235, .3);\n      font-size: 17px;\n    }\n    h1 { margin: 0; font-size: clamp(27px, 5vw, 36px); letter-spacing: -1.1px; }\n    .subtitle { margin: 8px 0 0; color: #82b6ff; font-size: 15px; font-weight: 600; }\n    .intro { margin: 12px 0 0; color: var(--muted); line-height: 1.6; font-size: 14px; }\n    .panel {\n      background: linear-gradient(180deg, rgba(17, 33, 55, .98), rgba(13, 27, 46, .98));\n      border: 1px solid var(--line);\n      border-radius: 16px;\n      padding: clamp(18px, 4vw, 26px);\n      box-shadow: 0 18px 55px rgba(0,0,0,.18);\n    }\n    .field-heading {\n      display: flex; justify-content: space-between; align-items: center;\n      gap: 12px; margin-bottom: 11px;\n    }\n    label { font-size: 14px; font-weight: 650; }\n    .hint { color: var(--muted); font-size: 12px; }\n    textarea {\n      display: block; width: 100%; min-height: 290px; max-height: 62vh;\n      resize: vertical; padding: 16px;\n      border: 1px solid #2b4565; border-radius: 11px;\n      background: var(--panel-2); color: #dceaff;\n      font: 13px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;\n      outline: none; tab-size: 2;\n      transition: border-color .18s, box-shadow .18s;\n    }\n    textarea::placeholder { color: #71849d; }\n    textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(57,135,246,.14); }\n    .actions { display: flex; gap: 10px; margin-top: 16px; }\n    button {\n      border: 0; border-radius: 10px; padding: 13px 17px;\n      min-height: 47px; font: inherit; font-size: 14px; font-weight: 700;\n      cursor: pointer; transition: background .18s, transform .12s, opacity .18s;\n    }\n    button:active { transform: translateY(1px); }\n    button:focus-visible, a:focus-visible { outline: 3px solid #8bbaff; outline-offset: 3px; }\n    .primary { flex: 1; background: var(--blue); color: white; }\n    .primary:hover:not(:disabled) { background: var(--blue-hover); }\n    .primary:disabled { opacity: .42; cursor: not-allowed; }\n    .secondary { background: #1a2d47; color: #c4d4e9; border: 1px solid #304762; }\n    .secondary:hover { background: #233b5b; }\n    .status {\n      display: none; margin-top: 17px; padding: 14px 15px;\n      border-radius: 11px; border: 1px solid var(--line);\n      background: #0b192b; font-size: 13px; line-height: 1.55;\n      overflow-wrap: anywhere;\n    }\n    .status.show { display: block; }\n    .status.error { border-color: rgba(255,125,134,.45); color: #ffd2d5; }\n    .status.success { border-color: rgba(66,214,160,.4); color: #d0ffec; }\n    .status.info { border-color: rgba(244,198,107,.4); color: #ffe9bd; }\n    .status-title { font-weight: 750; margin-bottom: 5px; }\n    .details { margin: 8px 0 0; padding-left: 18px; color: inherit; }\n    .download-link {\n      display: inline-block; margin-top: 12px; padding: 9px 12px;\n      border-radius: 8px; color: white; text-decoration: none;\n      background: #1768ca; font-weight: 700;\n    }\n    .privacy {\n      display: flex; gap: 9px; align-items: flex-start;\n      color: #8fa4bf; font-size: 12px; line-height: 1.5;\n      margin: 17px 2px 0;\n    }\n    .privacy span:first-child { color: #6fc9a6; }\n    footer { text-align: center; color: #647b97; font-size: 11px; margin: 19px 0 0; }\n    @media (max-width: 520px) {\n      body { padding: 22px 12px calc(24px + env(safe-area-inset-bottom)); }\n      header { margin: 4px 4px 21px; }\n      .panel { padding: 16px 13px; border-radius: 13px; }\n      textarea { min-height: 260px; font-size: 12px; padding: 13px; }\n      .actions { flex-direction: column; }\n      .primary, .secondary { width: 100%; }\n      .field-heading { align-items: flex-start; flex-direction: column; gap: 5px; }\n    }\n  \u003c/style>\n\u003c/head>\n\u003cbody>\n  \u003cmain class=\"app\">\n    \u003cheader>\n      \u003cdiv class=\"brand\">\u003cspan class=\"brand-mark\" aria-hidden=\"true\">T\u003c/span>\u003cspan>Taskbase\u003c/span>\u003c/div>\n      \u003ch1>Generador de archivos TBDAY\u003c/h1>\n      \u003cp class=\"subtitle\">Tus registros diarios, listos para importar.\u003c/p>\n      \u003cp class=\"intro\">Convierte el código de tus registros diarios en archivos listos para importar.\u003c/p>\n    \u003c/header>\n\n    \u003csection class=\"panel\" aria-label=\"Generador de archivos\">\n      \u003cdiv class=\"field-heading\">\n        \u003clabel for=\"jsonInput\">Código JSON del registro\u003c/label>\n        \u003cspan class=\"hint\">JSON directo o bloque Markdown ```json\u003c/span>\n      \u003c/div>\n      \u003ctextarea id=\"jsonInput\" spellcheck=\"false\" autocapitalize=\"off\" autocomplete=\"off\"\n        autocorrect=\"off\" placeholder=\"Pega aquí el código JSON de tu registro diario...\">\u003c/textarea>\n\n      \u003cdiv class=\"actions\">\n        \u003cbutton class=\"primary\" id=\"generateBtn\" type=\"button\" disabled>Generar archivo TBDAY\u003c/button>\n        \u003cbutton class=\"secondary\" id=\"clearBtn\" type=\"button\">Limpiar contenido\u003c/button>\n      \u003c/div>\n\n      \u003cdiv id=\"status\" class=\"status\" role=\"status\" aria-live=\"polite\">\u003c/div>\n      \u003cdiv class=\"privacy\">\u003cspan aria-hidden=\"true\">●\u003c/span>\u003cspan>Procesamiento 100 % local. Tu contenido no se envía ni se guarda en ningún servidor o almacenamiento del navegador.\u003c/span>\u003c/div>\n    \u003c/section>\n    \u003cfooter>Taskbase · Generador TBDAY local\u003c/footer>\n  \u003c/main>\n\n  \u003cscript>\n    \"use strict\";\n\n    const input = document.getElementById(\"jsonInput\");\n    const generateBtn = document.getElementById(\"generateBtn\");\n    const clearBtn = document.getElementById(\"clearBtn\");\n    const statusBox = document.getElementById(\"status\");\n\n    let generating = false;\n    let activeObjectUrl = null;\n\n    function setStatus(type, title, message, detailsHtml = \"\") {\n      statusBox.className = \"status show \" + type;\n      statusBox.innerHTML = \"\";\n      const heading = document.createElement(\"div\");\n      heading.className = \"status-title\";\n      heading.textContent = title;\n      statusBox.appendChild(heading);\n\n      if (message) {\n        const paragraph = document.createElement(\"div\");\n        paragraph.textContent = message;\n        statusBox.appendChild(paragraph);\n      }\n      if (detailsHtml) statusBox.insertAdjacentHTML(\"beforeend\", detailsHtml);\n    }\n\n    function clearStatus() {\n      statusBox.className = \"status\";\n      statusBox.replaceChildren();\n    }\n\n    function updateButton() {\n      generateBtn.disabled = input.value.trim().length === 0 || generating;\n    }\n\n    // Solo elimina una envoltura Markdown externa si todo el contenido está dentro de ella.\n    function removeMarkdownFence(source) {\n      const text = source.trim();\n      const match = text.match(/^```(?:json)?[ \\t]*\\r?\\n([\\s\\S]*?)\\r?\\n```[ \\t]*$/i);\n      return match ? match[1] : text;\n    }\n\n    function getJsonErrorPosition(error, source) {\n      const message = String(error && error.message ? error.message : \"\");\n      let position = null;\n\n      // Motores Chromium/V8: \"... in JSON at position 123\"\n      let match = message.match(/(?:position|pos(?:ition)?)\\s+(\\d+)/i);\n      if (match) position = Number(match[1]);\n\n      // Firefox y algunos motores: \"... line 2 column 5\"\n      if (position === null) {\n        match = message.match(/line\\s+(\\d+)\\s+column\\s+(\\d+)/i);\n        if (match) {\n          const targetLine = Number(match[1]);\n          const targetColumn = Number(match[2]);\n          const lines = source.split(\"\\n\");\n          let offset = 0;\n          for (let i = 0; i \u003c Math.min(targetLine - 1, lines.length); i++) {\n            offset += lines[i].length + 1;\n          }\n          position = offset + Math.max(0, targetColumn - 1);\n        }\n      }\n\n      if (position === null || !Number.isFinite(position)) return \"\";\n      position = Math.max(0, Math.min(position, source.length));\n      const before = source.slice(0, position);\n      const line = before.split(\"\\n\").length;\n      const lastBreak = before.lastIndexOf(\"\\n\");\n      const column = position - lastBreak;\n      return \" Ubicación aproximada: línea \" + line + \", columna \" + column + \".\";\n    }\n\n    function isRealDate(value) {\n      if (typeof value !== \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;\n      const parts = value.split(\"-\").map(Number);\n      const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));\n      return date.getUTCFullYear() === parts[0] &&\n        date.getUTCMonth() === parts[1] - 1 &&\n        date.getUTCDate() === parts[2];\n    }\n\n    function validateTaskbase(data) {\n      if (data === null || typeof data !== \"object\" || Array.isArray(data)) {\n        return \"El JSON debe contener un objeto principal, no un arreglo ni un valor aislado.\";\n      }\n      if (data.app !== \"taskbase-day\") {\n        return 'El campo \"app\" debe existir y tener exactamente el valor \"taskbase-day\".';\n      }\n      if (data.version !== 2) {\n        return 'El campo \"version\" debe existir y ser el número 2.';\n      }\n      if (!Object.prototype.hasOwnProperty.call(data, \"date\") || !isRealDate(data.date)) {\n        return 'El campo \"date\" debe contener una fecha real con formato AAAA-MM-DD.';\n      }\n      if (!Array.isArray(data.subjects)) {\n        return 'El campo \"subjects\" debe existir y ser un arreglo.';\n      }\n      // \"calendar\" no se fuerza ni se modifica: no se proporcionó el importador\n      // original que permitiría determinar en qué variantes de registro es obligatorio.\n      return null;\n    }\n\n    function generateFile() {\n      if (generating) return;\n\n      const raw = input.value;\n      if (!raw.trim()) {\n        setStatus(\"info\", \"No hay contenido\", \"Primero pega el código de tu registro.\");\n        return;\n      }\n\n      const jsonText = removeMarkdownFence(raw);\n      let parsed;\n\n      try {\n        parsed = JSON.parse(jsonText);\n      } catch (error) {\n        const position = getJsonErrorPosition(error, jsonText);\n        setStatus(\"error\", \"El código contiene errores\", \"No se pudo leer el JSON. Revisa la sintaxis y pega únicamente el bloque JSON.\" + position);\n        return;\n      }\n\n      const validationError = validateTaskbase(parsed);\n      if (validationError) {\n        setStatus(\"error\", \"Estructura no compatible\", validationError + \" No se generó ningún archivo.\");\n        return;\n      }\n\n      // Se descarga el texto JSON validado, no JSON.stringify(parsed):\n      // así se preservan formato, espacios internos, orden y caracteres originales.\n      const filename = \"Taskbase-\" + parsed.date + \".tbday\";\n      const blob = new Blob([jsonText], { type: \"application/octet-stream\" });\n\n      if (activeObjectUrl) {\n        URL.revokeObjectURL(activeObjectUrl);\n        activeObjectUrl = null;\n      }\n      activeObjectUrl = URL.createObjectURL(blob);\n\n      generating = true;\n      updateButton();\n\n      const link = document.createElement(\"a\");\n      link.href = activeObjectUrl;\n      link.download = filename;\n      link.style.display = \"none\";\n      document.body.appendChild(link);\n\n      try {\n        link.click();\n      } catch (error) {\n        // El enlace manual que aparece abajo sirve como alternativa en navegadores\n        // móviles que no inician automáticamente la descarga de un Blob.\n      } finally {\n        link.remove();\n        window.setTimeout(() => {\n          generating = false;\n          updateButton();\n        }, 900);\n      }\n\n      const count = parsed.subjects.length;\n      setStatus(\n        \"success\",\n        \"¡Archivo TBDAY generado correctamente!\",\n        \"El archivo está listo para importarse en Taskbase.\",\n        '\u003cul class=\"details\">' +\n          '\u003cli>\u003cstrong>Archivo:\u003c/strong> ' + escapeHtml(filename) + '\u003c/li>' +\n          '\u003cli>\u003cstrong>Fecha del registro:\u003c/strong> ' + escapeHtml(parsed.date) + '\u003c/li>' +\n          '\u003cli>\u003cstrong>Materias registradas:\u003c/strong> ' + count + '\u003c/li>' +\n        '\u003c/ul>'\n      );\n\n      const fallback = document.createElement(\"a\");\n      fallback.className = \"download-link\";\n      fallback.href = activeObjectUrl;\n      fallback.download = filename;\n      fallback.textContent = \"Descargar \" + filename;\n      statusBox.appendChild(fallback);\n\n      // La URL permanece disponible durante un tiempo para permitir el toque\n      // manual en Safari/iOS u otros navegadores móviles con restricciones.\n      const urlToRevoke = activeObjectUrl;\n      window.setTimeout(() => {\n        if (activeObjectUrl === urlToRevoke) {\n          URL.revokeObjectURL(urlToRevoke);\n          activeObjectUrl = null;\n          fallback.removeAttribute(\"href\");\n          fallback.textContent = \"Enlace de descarga caducado. Genera el archivo nuevamente.\";\n          fallback.style.opacity = \".65\";\n          fallback.style.pointerEvents = \"none\";\n        }\n      }, 120000);\n    }\n\n    function escapeHtml(value) {\n      return String(value).replace(/[&\u003c>\"']/g, character => ({\n        \"&\": \"&amp;\", \"\u003c\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\", \"'\": \"&#39;\"\n      })[character]);\n    }\n\n    input.addEventListener(\"input\", () => {\n      updateButton();\n      if (statusBox.classList.contains(\"show\")) clearStatus();\n    });\n\n    generateBtn.addEventListener(\"click\", generateFile);\n\n    clearBtn.addEventListener(\"click\", () => {\n      input.value = \"\";\n      clearStatus();\n      updateButton();\n      input.focus();\n    });\n\n    updateButton();\n  \u003c/script>\n\u003c/body>\n\u003c/html>\n";
+document.getElementById("generatorFrame").srcdoc = GENERATOR_HTML;
+function showPage(name){
+  document.title={generator:"Taskbase - Generador",history:"Taskbase - Registro"}[name]||"Taskbase";
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
+  document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  closeMenu();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function openMenu(){$("sidebar").classList.add("open");$("navBackdrop").classList.add("show");$("sidebar").setAttribute("aria-hidden","false");$("menuToggle").setAttribute("aria-expanded","true");$("sideClose").focus();}
+function closeMenu(){$("sidebar").classList.remove("open");$("navBackdrop").classList.remove("show");$("sidebar").setAttribute("aria-hidden","true");$("menuToggle").setAttribute("aria-expanded","false");}
+$("menuToggle").addEventListener("click",openMenu);
+$("sideClose").addEventListener("click",closeMenu);
+$("navBackdrop").addEventListener("click",closeMenu);
+document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+const savedTheme=localStorage.getItem("taskbase_theme_v1");
+if(savedTheme==="dark")document.body.classList.add("dark");
+$("themeToggle").addEventListener("click",()=>{
+ document.body.classList.toggle("dark");
+ localStorage.setItem("taskbase_theme_v1",document.body.classList.contains("dark")?"dark":"light");
+});
+// ===== CONFIGURACIÓN DE GITHUB =====
+// Déjalo vacío si Taskbase está publicado en el mismo GitHub Pages que la carpeta "registros".
+// Si no, escribe entre las comillas la dirección de tu GitHub Pages (la que termina en el nombre del repositorio y "/").
+const GITHUB_PAGES_URL = "";
+// Sube cada día a "registros/" como Taskbase-AAAA-MM-DD.tbday (no hace falta nada más).
+// ===================================
+const GH_STORE="taskbase_github_downloaded_v1";
+const gh={state:"checking",info:null,item:null,busy:false,running:false,last:0};
+function ghBase(){
+  if(GITHUB_PAGES_URL) return GITHUB_PAGES_URL.replace(/\/?$/,"/");
+  return location.protocol.startsWith("http")?location.href:null;
+}
+async function ghFetch(path,method="GET"){
+  const url=new URL(path,ghBase()); url.searchParams.set("_",Date.now());
+  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),10000);
+  try{
+    const res=await fetch(url,{method,cache:"no-store",signal:ctl.signal});
+    if(res.status===404) return null;
+    if(!res.ok) throw new Error("GitHub respondió "+res.status);
+    return method==="HEAD"?true:await res.blob();
+  } finally { clearTimeout(timer); }
+}
+function shiftDay(iso,n){const d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+async function ghFind(date){
+  for(const prefix of ["Taskbase","taskbase"]){
+    const file=`registros/${prefix}-${date}.tbday`;
+    if(await ghFetch(file,"HEAD")) return file;
+  }
+  return null;
+}
+async function ghNewest(floor){
+  const today=localToday();
+  for(let start=0;;start+=5){
+    const dates=[0,1,2,3,4].map(i=>shiftDay(today,-(start+i))).filter(d=>d>=floor);
+    if(!dates.length) return null;
+    const files=await Promise.all(dates.map(ghFind));
+    const i=files.findIndex(Boolean);
+    if(i>=0) return {date:dates[i],file:files[i]};
+  }
+}
+async function ghRecord(info){
+  const blob=await ghFetch(info.file);
+  if(!blob) throw new Error("El archivo no está en GitHub");
+  if(blob.size>2e6) throw new Error("El archivo es demasiado grande");
+  const name=info.file.split("/").pop();
+  const obj=parseTaskbaseFile({name,type:""},await blob.text());
+  if(obj.app==="taskbase"&&Array.isArray(obj.days)) throw new Error("El archivo es un respaldo, no un registro diario");
+  const item=normalize(obj);
+  if(item.date!==info.date) throw new Error("La fecha del nombre no coincide con la de dentro del archivo");
+  return {blob,name,item};
+}
+function ghDownloaded(){
+  try{const a=JSON.parse(localStorage.getItem(GH_STORE)||"[]");return Array.isArray(a)?a:[];}catch(_){return [];}
+}
+const hasRecord=item=>days.some(d=>d.date===item.date&&d.title===item.title);
+function renderLatest(){
+  const btn=$("latestDownload"),status=$("latestRecordStatus"),none="Aún no hay un registro nuevo disponible.";
+  let text=none,enabled=false,isNew=false,label="Descargar registro";
+  if(gh.state==="checking") text="Comprobando si hay registros nuevos…";
+  else if(gh.state==="unconfigured") text="La conexión con GitHub aún no está configurada.";
+  else if(gh.state==="error") text="No se pudo comprobar si hay registros nuevos.";
+  else if(gh.info){
+    const name=dateLong(gh.info.date)+(gh.item?` · ${gh.item.title}`:"");
+    if(!gh.item){text=`Registro publicado (${name}), pero no se pudo obtener el archivo.`;enabled=true;label="Reintentar descarga";}
+    else if(hasRecord(gh.item)) text=`${none} Ya tienes el último publicado: ${name}.`;
+    else if(ghDownloaded().includes(gh.info.date+"|"+gh.info.file)){text=`${none} Ya descargaste el último: ${name}.`;enabled=true;label="Descargar de nuevo";}
+    else{text=`¡Nuevo registro disponible! ${name}`;enabled=true;isNew=true;}
+  }
+  status.textContent=text; btn.disabled=!enabled||gh.busy; btn.textContent=gh.busy?"Descargando…":label;
+  btn.closest(".latest-record").classList.toggle("has-new",isNew);
+}
+async function checkLatest(){
+  if(gh.running||gh.busy||Date.now()-gh.last<60000) return;
+  if(!ghBase()){gh.state="unconfigured";renderLatest();return;}
+  gh.running=true; gh.last=Date.now();
+  try{
+    const today=localToday();
+    let info=await ghNewest(gh.info?gh.info.date:shiftDay(today,gh.state==="ok"?-7:-60));
+    if(!info&&gh.info) info=await ghNewest(shiftDay(today,-60));
+    let item=null;
+    if(info) try{item=(await ghRecord(info)).item;}catch(e){console.warn(e);}
+    Object.assign(gh,{state:"ok",info,item});
+  }catch(e){ console.warn(e); if(!gh.info) gh.state="error"; }
+  gh.running=false; renderLatest();
+}
+async function ghImport(info){
+    const {blob,name,item}=await ghRecord(info);
+    download(blob,name,"application/octet-stream");
+    if(!hasRecord(item)){
+      days.push(item); days.sort((a,b)=>b.date.localeCompare(a.date));
+      selectedDate=item.date; visibleMonth=item.date.slice(0,7); save();
+    }
+    try{localStorage.setItem(GH_STORE,JSON.stringify([...new Set([...ghDownloaded(),info.date+"|"+info.file])]));}catch(_){}
+    return item;
+}
+function dayNote(text){
+  $("dayNote")?.remove();
+  const p=document.createElement("div");p.id="dayNote";p.className="no-day-content";p.textContent=text;$("selectedPanel").appendChild(p);
+}
+let offer=null;
+function closeOffer(){$("dayOffer").classList.add("hidden");offer=null;}
+async function offerDay(date){
+  if(days.some(d=>d.date===date)||date>localToday()||!ghBase()) return;
+  dayNote("Buscando este día en GitHub…");
+  try{
+    const file=await ghFind(date);
+    if(date!==selectedDate||!$("page-home").classList.contains("active")) return;
+    if(!file){dayNote("No hay un registro publicado para este día.");return;}
+    dayNote("Hay un registro publicado. Toca la fecha para descargarlo.");
+    offer={date,file};
+    $("dayOfferText").textContent=`${dateLong(date)}. ¿Te gustaría descargarlo?`;
+    $("dayOffer").classList.remove("hidden"); $("dayOfferYes").focus();
+  }catch(e){console.warn(e);if(date===selectedDate)dayNote("No se pudo consultar GitHub para este día.");}
+}
+$("dayOfferNo").addEventListener("click",closeOffer);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeOffer();});
+$("dayOfferYes").addEventListener("click",async()=>{
+  const info=offer; closeOffer(); if(!info) return;
+  dayNote("Descargando…");
+  try{await ghImport(info);}
+  catch(e){dayNote("No se pudo descargar el registro.");alert("No se pudo descargar el registro. ("+e.message+")");}
+});
+$("latestDownload").addEventListener("click",async()=>{
+  if(!gh.info||gh.busy) return;
+  gh.busy=true; renderLatest();
+  let done=false;
+  try{
+    gh.item=await ghImport(gh.info);
+    done=true;
+  }catch(e){ alert("No se pudo descargar el registro. Revisa tu conexión e inténtalo de nuevo. ("+e.message+")"); }
+  gh.busy=false; renderLatest();
+  if(done) $("latestRecordStatus").textContent="Listo: se descargó el archivo y el registro está en tu calendario.";
+});
+setInterval(()=>{if(document.visibilityState==="visible")checkLatest();},600000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkLatest();});
+window.addEventListener("online",()=>{gh.last=0;checkLatest();});
+const TASKBASE_PROMPT = "Organiza este registro escolar de Taskbase sin redundancias. Mantén cada materia por separado. Resume lo ocurrido en cada hora, identifica actividades, tareas, materiales y fechas de entrega. No inventes información ni completes datos que no te haya dado. Devuelve únicamente un JSON válido compatible con Taskbase, con app: taskbase-day, version: 2, date, title, description, source y subjects. En cada materia usa name, topic, summary, activities, tasks, materials y note. Para tareas conserva exactamente las fechas y condiciones que te indique.";
+$("copyPrompt").addEventListener("click",async()=>{
+ try{await navigator.clipboard.writeText(TASKBASE_PROMPT);$("copyPrompt").textContent="Prompt copiado";}
+ catch(_){alert("No se pudo copiar automáticamente. Puedes seleccionar y copiar el texto desde el generador.");}
+});
+
 load();
+checkLatest();
 </script>
 </body>
 </html>
